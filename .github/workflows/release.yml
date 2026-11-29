@@ -64,6 +64,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="${GITHUB_REF_NAME}"
+          notes=$(cat <<EOF
+          ### Install
+
+          - **Homebrew (macOS / Linux):** \`brew install ruizhengu/tap/kiwi-dl\` (or \`brew upgrade kiwi-dl\`)
+          - **macOS / Linux:** \`curl -fsSL https://raw.githubusercontent.com/ruizhengu/kiwi-dl/main/install.sh | bash -s -- ${tag}\`
+          - **Windows (PowerShell):** \`\$env:KIWI_DL_REF="${tag}"; irm https://raw.githubusercontent.com/ruizhengu/kiwi-dl/main/install.ps1 | iex\`
+
+          *The attached \`.tar.gz\` asset is the Python source distribution used by Homebrew and pip.*
+          EOF
+          )
           gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null \
-            || gh release create "$tag" --repo "$GITHUB_REPOSITORY" --generate-notes
+            || gh release create "$tag" --repo "$GITHUB_REPOSITORY" --notes "$notes" --generate-notes
           gh release upload "$tag" dist/*.tar.gz --repo "$GITHUB_REPOSITORY"
