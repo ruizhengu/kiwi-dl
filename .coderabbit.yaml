@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+
+language: "en-US"
+
+reviews:
+  profile: "chill"
+  high_level_summary: true
+  collapse_walkthrough: false
+  auto_review:
+    enabled: true
+    drafts: false
+    base_branches:
+      - "main"
+  path_filters:
+    - "!assets/**"
+  path_instructions:
+    - path: "src/kiwi_dl/core/**/*.py"
+      instructions: |
+        Check cross-platform safety across macOS, Windows, and Linux:
+        - Any `os.open()` on binary/data files must pass `getattr(os, "O_BINARY", 0)` so Windows CRT text mode cannot strip trailing 0x1A bytes or translate newlines.
+        - Stopping/Ctrl-C must remain prompt (`_stop_event`, `InFlightRequests` cut-off, sliced body reads).
+        - Preserve the retry taxonomy: transient network/transport errors (including `ChunkedEncodingError`) retry with backoff; deterministic refusals (`NonRetryableTransferError`, range violations, `TransferCancelled`) must not retry.
+        - Never log or echo raw MEGA link keys (`#...`), passwords, or proxy credentials.
+    - path: "src/kiwi_dl/proxy/**/*.py"
+      instructions: |
+        Verify SSRF/private-IP guards on untrusted proxy lists, fail-closed `force_smart_proxy` enforcement (never silently fall back to direct), and redaction of proxy credentials in logs and error messages.
+    - path: "src/kiwi_dl/ui/**/*.py"
+      instructions: |
+        Ensure untrusted remote strings (filenames, server errors, proxy URLs) are rendered literally (`SafeTable` / `literal`) to prevent Rich markup injection or `MarkupError`. Keep `--json` stdout strictly valid JSONL with all human messages on stderr.
+    - path: "install.sh"
+      instructions: |
+        Check POSIX/bash portability, safe quoting, clean error handling, and consistency with `install.ps1` and `README.md`.
+    - path: "install.ps1"
+      instructions: |
+        Check Windows PowerShell 5.1+ compatibility, error handling (`$ErrorActionPreference`), and consistency with `install.sh`.
+    - path: "pyproject.toml"
+      instructions: |
+        Flag if `project.version` diverges from `src/kiwi_dl/__init__.py` (`__version__`), or if formatter/linter version constraints drift from `.github/workflows/lint.yml`.
+    - path: "tests/**/*.py"
+      instructions: |
+        Tests must remain offline (using `tests/fake_mega.py` or local stubs) and safe under `pytest-xdist` parallel execution (`-n auto`) without shared global state leaks.
+  tools:
+    ruff:
+      enabled: true
+    shellcheck:
+      enabled: true
+    gitleaks:
+      enabled: true
+    actionlint:
+      enabled: true
