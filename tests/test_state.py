@@ -82,3 +82,39 @@ def test_unsupported_state_version_returns_none(tmp_path: Path):
     save_state(state)
 
     assert load_state(dest) is None
+
+
+def _state() -> TransferState:
+    return TransferState(
+        transfer_type="download",
+        source="https://example/x",
+        destination="unused.bin",
+        total_size=1024,
+    )
+
+
+def test_is_chunk_done_tracks_mark_forget_and_reassign():
+    state = _state()
+    assert not state.is_chunk_done(0)
+    state.mark_chunk_done(0)
+    state.mark_chunk_done(1)
+    assert state.is_chunk_done(0) and state.is_chunk_done(1)
+    state.mark_chunk_done(1)  # idempotent
+    assert state.completed_chunks == [0, 1]
+    state.forget_chunks({0})
+    assert not state.is_chunk_done(0) and state.is_chunk_done(1)
+    state.completed_chunks = [5]
+    assert state.is_chunk_done(5) and not state.is_chunk_done(1)
+    state.completed_chunks.append(7)
+    assert state.is_chunk_done(7)
+
+
+def test_completed_set_is_not_rebuilt_per_lookup():
+    # A resume scan calls is_chunk_done once per chunk; rebuilding the set on
+    # every call made that O(n^2) (minutes of CPU on a ~140k-chunk file).
+    state = _state()
+    for i in range(50_000):
+        state.mark_chunk_done(i)
+    first = state.completed_set
+    assert all(state.is_chunk_done(i) for i in range(0, 50_000, 7))
+    assert state.completed_set is first

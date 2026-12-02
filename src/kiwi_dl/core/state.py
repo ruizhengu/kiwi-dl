@@ -249,7 +249,17 @@ class TransferState:
 
     @property
     def completed_set(self) -> set[int]:
-        return set(self.completed_chunks)
+        # Cached: building a fresh set on every call made `is_chunk_done` O(n),
+        # so resume scans over all chunks were O(n^2) and a large resumed file
+        # spun the CPU for minutes before downloading. The cache is rebuilt when
+        # `completed_chunks` is reassigned or changes length (append-only
+        # otherwise). Callers must treat the returned set as read-only.
+        chunks = self.completed_chunks
+        cache = self.__dict__.get("_completed_cache")
+        if cache is None or cache[0] is not chunks or cache[1] != len(chunks):
+            cache = (chunks, len(chunks), set(chunks))
+            self.__dict__["_completed_cache"] = cache
+        return cache[2]
 
     def is_chunk_done(self, index: int) -> bool:
         return index in self.completed_set
