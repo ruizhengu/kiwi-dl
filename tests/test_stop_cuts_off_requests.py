@@ -131,7 +131,10 @@ def test_a_stop_while_waiting_for_the_response_returns_at_once(tmp_path, monkeyp
     try:
         _wait_for(lambda: dl._chunks_done == 1 and len(_slow(cdn)) == 2)
 
-        assert _seconds_to_stop(dl, thread) < PROMPT
+        # This also times the final durable resume-state write and worker
+        # cleanup. Keep a subsecond limit here; the socket-only test below
+        # still checks the tighter bound for releasing an unanswered request.
+        assert _seconds_to_stop(dl, thread) < 1.0
         assert isinstance(outcome.get("exc"), TransferCancelled)
         assert sorted(load_state(destination).completed_chunks) == [0]
         _assert_held_nothing_against(pool, caplog)
