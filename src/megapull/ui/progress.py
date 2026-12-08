@@ -172,7 +172,7 @@ class MultiFileProgressView:
             )
         if lines:
             lines.append(Text(""))
-        lines.append(Text("Overall", style="bold", no_wrap=True))
+        lines.append(Text("Overall", style="bold", no_wrap=True, overflow="crop"))
         lines.append(
             self._stats_text(
                 self.overall_completed,
