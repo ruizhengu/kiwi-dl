@@ -40,12 +40,17 @@ class RunTally:
 
     files: int = 0
     total_bytes: int = 0
+    skipped: int = 0
     _lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
 
     def add(self, size: int, files: int = 1) -> None:
         with self._lock:
             self.files += files
             self.total_bytes += max(0, int(size or 0))
+
+    def add_skipped(self, count: int = 1) -> None:
+        with self._lock:
+            self.skipped += count
 
 
 def _done_line(name: str, size: int, seconds: float | None = None) -> str:
@@ -56,26 +61,92 @@ def _done_line(name: str, size: int, seconds: float | None = None) -> str:
     return " · ".join(parts)
 
 
+def _skip_line(name: str, size: int) -> str:
+    """`name · 1.20 GB · already complete (verified)`."""
+    return f"{name} · {format_bytes(size)} · already complete (verified)"
+
+
+def _folder_complete_line(downloaded: int, skipped: int, total_bytes: int) -> str:
+    if skipped:
+        return (
+            f"Folder complete · {downloaded} downloaded, {skipped} skipped"
+            f" · {format_bytes(total_bytes)}"
+        )
+    return f"Folder complete · {downloaded} files · {format_bytes(total_bytes)}"
+
+
+def _tally_results(results, tally: RunTally | None) -> tuple[list, list, int]:
+    downloaded = [r for r in results if not r.skipped]
+    skipped = [r for r in results if r.skipped]
+    total_bytes = sum(r.size for r in downloaded)
+    if tally is not None:
+        if downloaded:
+            tally.add(total_bytes, files=len(downloaded))
+        if skipped:
+            tally.add_skipped(len(skipped))
+    return downloaded, skipped, total_bytes
+
+
 def _folder_progress_callbacks(
-    progress, items: dict[str, str], machine, name_fn: Callable[[Path], str]
+    progress: TransferProgress,
+    items: dict[str, list[str]],
+    machine: MachineOutput,
+    name_fn: Callable[[Path], str],
 ):
     """The per-file progress / done / failed callbacks the two folder-download
     entry points share verbatim. They differ only in how a path becomes a
     display name - relative to the output dir for the flat view, the bare
     filename for a node inside a folder - so that is the one thing passed in.
-    """
 
-    def _item_for(path: Path) -> str:
+    `items` maps each planned destination path to a FIFO queue of progress item
+    keys so duplicate filenames in one folder (and verified twin matches like
+    `name (1).ext`) resolve back to their manifest entry instead of leaving a
+    queued row orphaned and auto-canceled on close.
+    """
+    lock = threading.Lock()
+
+    def _peek_item(path: Path) -> str:
         key = str(path)
-        if key not in items:
-            items[key] = progress.add_item(name_fn(path))
-        return items[key]
+        with lock:
+            queue = items.get(key)
+            if not queue:
+                item_id = progress.add_item(name_fn(path))
+                items[key] = [item_id]
+                return item_id
+            return queue[0]
+
+    def _pop_item(requested: Path, actual: Path) -> str:
+        key = str(requested)
+        with lock:
+            queue = items.get(key)
+            if queue:
+                item_id = queue.pop(0)
+                if not queue:
+                    items.pop(key, None)
+                return item_id
+        return progress.add_item(name_fn(actual))
 
     def on_file_progress(path: Path, p):
-        progress.update_item(_item_for(path), p.bytes_done, p.total_bytes)
+        progress.update_item(_peek_item(path), p.bytes_done, p.total_bytes)
 
     def on_file_done(result):
-        progress.finish_item(_item_for(result.path), "complete")
+        requested = result.requested_path or result.path
+        item_id = _pop_item(requested, result.path)
+        if result.path != requested:
+            progress.set_item_name(item_id, name_fn(result.path))
+        if result.skipped:
+            progress.finish_item(item_id, "skipped")
+            machine.emit(
+                event="result",
+                type="download",
+                status="skipped",
+                name=result.path.name,
+                path=str(result.path),
+                size=result.size,
+                integrity_ok=result.integrity_ok,
+            )
+            return
+        progress.finish_item(item_id, "complete")
         machine.emit(
             event="result",
             type="download",
@@ -88,7 +159,7 @@ def _folder_progress_callbacks(
         )
 
     def on_file_failed(path: Path, exc: Exception):
-        progress.finish_item(_item_for(path), "failed")
+        progress.finish_item(_pop_item(path, path), "failed")
         machine.emit(
             event="result",
             type="download",
@@ -208,6 +279,21 @@ def _download_file(
             on_progress=on_progress,
         )
         progress.set_item_name(item, result.path.name)
+        if result.skipped:
+            progress.finish_item(item, "skipped")
+            if tally is not None:
+                tally.add_skipped()
+            print_skip(_skip_line(result.path.name, result.size))
+            machine.emit(
+                event="result",
+                type="download",
+                status="skipped",
+                name=result.path.name,
+                path=str(result.path),
+                size=result.size,
+                integrity_ok=result.integrity_ok,
+            )
+            return True
         progress.update_item(item, result.size, result.size)
         progress.finish_item(item, "complete")
         if tally is not None:
@@ -271,7 +357,7 @@ def _download_folder(
 ) -> bool:
     machine = machine or MachineOutput(False)
     folder_dl = MegaFolderDownloader(downloader)
-    items: dict[str, str] = {}  # destination str -> progress item key
+    items: dict[str, list[str]] = {}  # planned destination str -> FIFO progress item keys
     progress = TransferProgress(
         title=f"Folder {redact_link(url)}",
         quiet=quiet,
@@ -285,9 +371,8 @@ def _download_folder(
 
     def on_manifest(file_jobs):
         for node, destination in file_jobs:
-            items[str(destination)] = progress.add_item(
-                _relative_name(destination), int(node.size or 0)
-            )
+            item_id = progress.add_item(_relative_name(destination), int(node.size or 0))
+            items.setdefault(str(destination), []).append(item_id)
 
     on_file_progress, on_file_done, on_file_failed = _folder_progress_callbacks(
         progress, items, machine, _relative_name
@@ -305,19 +390,18 @@ def _download_folder(
                 file_filter=file_filter,
                 on_file_failed=on_file_failed,
             )
-        total_bytes = sum(r.size for r in results)
-        if tally is not None:
-            tally.add(total_bytes, files=len(results))
-        print_success(f"Folder complete · {len(results)} files · {format_bytes(total_bytes)}")
+        downloaded, skipped, total_bytes = _tally_results(results, tally)
+        print_success(_folder_complete_line(len(downloaded), len(skipped), total_bytes))
         machine.emit(
             event="summary",
             type="download",
             status="success",
             source=redact_link(url),
-            files=len(results),
+            files=len(downloaded),
+            skipped=len(skipped) if skipped else None,
             total_bytes=total_bytes,
         )
-        for result in results:
+        for result in downloaded:
             _run_hook_for(result.path, run_command)
         return True
     except SelectionCancelled:
@@ -369,7 +453,7 @@ def _download_folder_file(
 ) -> bool:
     machine = machine or MachineOutput(False)
     folder_dl = MegaFolderDownloader(downloader)
-    items: dict[str, str] = {}
+    items: dict[str, list[str]] = {}
 
     on_file_progress, on_file_done, on_file_failed = _folder_progress_callbacks(
         progress, items, machine, lambda path: path.name
@@ -388,14 +472,15 @@ def _download_folder_file(
         if result is None:
             print_success("Folder complete · 0 files")
             return True
-        total_bytes = sum(item.size for item in results)
-        if tally is not None:
-            tally.add(total_bytes, files=len(results))
+        downloaded, skipped, total_bytes = _tally_results(results, tally)
         if len(results) == 1:
-            print_success(_done_line(result.path.name, result.size, result.elapsed_seconds))
+            if result.skipped:
+                print_skip(_skip_line(result.path.name, result.size))
+            else:
+                print_success(_done_line(result.path.name, result.size, result.elapsed_seconds))
         else:
-            print_success(f"Folder complete · {len(results)} files · {format_bytes(total_bytes)}")
-        for item in results:
+            print_success(_folder_complete_line(len(downloaded), len(skipped), total_bytes))
+        for item in downloaded:
             _run_hook_for(item.path, run_command)
         return True
     except SelectionCancelled:

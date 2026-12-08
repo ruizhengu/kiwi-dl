@@ -52,6 +52,7 @@ from .download_verify import (
     InsufficientDiskSpaceError,
     _validate_declared_size,
     _verify_file_on_disk,
+    find_verified_existing,
     is_usable_download_state,
 )
 from .errors import (
@@ -120,6 +121,8 @@ class DownloadResult:
     size: int
     elapsed_seconds: float
     integrity_ok: bool
+    skipped: bool = False
+    requested_path: Path | None = None
 
 
 def _is_transient_chunk_failure(exc: BaseException) -> bool:
@@ -203,6 +206,7 @@ class MegaDownloader:
         quota_max_wait_loops: int = 0,
         keep_state_files_on_error: bool = True,
         overwrite: bool = False,
+        skip_existing: bool = True,
         limiter=None,  # Shared TokenBucket for aggregate command caps
         auto_resume: bool = True,
         user_agent: str | None = None,
@@ -243,6 +247,7 @@ class MegaDownloader:
         # continuation of this exact transfer is never truncated; a unique name
         # is chosen instead. --overwrite forces in-place replacement.
         self.overwrite = overwrite
+        self.skip_existing = skip_existing
         self._stop_event = threading.Event()
         # The chunk requests on the wire, which `stop` cuts off: a slow proxy
         # otherwise held a stopped worker for up to its read timeout.
@@ -282,6 +287,7 @@ class MegaDownloader:
             quota_max_wait_loops=self.quota_max_wait_loops,
             keep_state_files_on_error=self.keep_state_files_on_error,
             overwrite=self.overwrite,
+            skip_existing=self.skip_existing,
             limiter=self.limiter,
             auto_resume=self.auto_resume,
             user_agent=self.user_agent,
@@ -515,6 +521,34 @@ class MegaDownloader:
     # ------------------------------------------------------------------
     # Core download loop
     # ------------------------------------------------------------------
+    def _try_skip_existing(
+        self,
+        destination: Path,
+        file_size: int,
+        aes_key: bytes,
+        nonce: bytes,
+        mac_iv_a32: list[int],
+        all_chunks: list[Chunk] | None = None,
+    ) -> DownloadResult | None:
+        """Return a skipped DownloadResult if a MAC-verified copy already exists."""
+        if not (self.skip_existing and self.verify_integrity and not self.overwrite):
+            return None
+        chunks = all_chunks if all_chunks is not None else list(iter_chunks(file_size))
+        existing = find_verified_existing(
+            destination, file_size, aes_key, nonce, mac_iv_a32, chunks
+        )
+        if existing is None:
+            return None
+        log.info("Skipping %s: already complete and MAC-verified on disk", existing.name)
+        return DownloadResult(
+            path=existing,
+            size=file_size,
+            elapsed_seconds=0.0,
+            integrity_ok=True,
+            skipped=True,
+            requested_path=destination,
+        )
+
     def _run_download(
         self,
         cdn_url: str,
@@ -529,6 +563,7 @@ class MegaDownloader:
         source: str,
         on_progress: Callable[[DownloadProgress], None] | None,
         url_resolver: Callable[[], str] | None = None,
+        check_existing: bool = True,
     ) -> DownloadResult:
         # Every download path funnels through here, so the size claim is checked
         # once, at the only place that is guaranteed to run before the chunk
@@ -542,6 +577,13 @@ class MegaDownloader:
             self._url_resolver = url_resolver
 
         all_chunks = list(iter_chunks(file_size))
+
+        if check_existing:
+            skipped = self._try_skip_existing(
+                destination, file_size, aes_key, nonce, mac_iv_a32, all_chunks
+            )
+            if skipped is not None:
+                return skipped
 
         # Atomically reserve the final destination before any worker starts:
         # one reserved path (and therefore one state file) belongs to exactly
@@ -581,6 +623,7 @@ class MegaDownloader:
                 on_progress=on_progress,
                 all_chunks=all_chunks,
             )
+            result.requested_path = requested
             finished = True
             return result
         finally:

@@ -1,7 +1,7 @@
 """Refusals and proofs for a download: size claims, resume state, file MAC.
 
-Three checks that all answer "is this transfer allowed to proceed / did it
-actually succeed", kept apart from the transfer machinery that uses them:
+Checks that answer "is this transfer allowed to proceed / already complete /
+actually verified", kept apart from the transfer machinery that uses them:
 
 * `_validate_declared_size` - the size the remote claims, checked BEFORE a
   chunk plan is built.
@@ -9,6 +9,8 @@ actually succeed", kept apart from the transfer machinery that uses them:
   exact transfer and may be resumed.
 * `_verify_file_on_disk` - whether the bytes ON DISK combine to the MAC
   embedded in the file key.
+* `find_verified_existing` - whether an already-finished file (or numbered
+  twin) on disk already matches the node's size and MAC.
 
 None of these touch the network, the thread pool, or the destination claim.
 """
@@ -17,8 +19,11 @@ from __future__ import annotations
 
 import logging
 import os
+import re
+import sys
 from pathlib import Path
 
+from ..utils.helpers import CLAIM_SUFFIX
 from .chunks import (
     MAX_CHUNKS,
     MAX_FILE_SIZE,
@@ -29,7 +34,7 @@ from .chunks import (
     condense_mac,
 )
 from .errors import NonRetryableTransferError
-from .state import TransferState
+from .state import TransferState, state_path_for
 
 log = logging.getLogger(__name__)
 
@@ -155,3 +160,71 @@ def _verify_file_on_disk(
         return False
     condensed = condense_mac(combine_chunk_macs(macs, aes_key))
     return condensed[0] == mac_iv_a32[0] and condensed[1] == mac_iv_a32[1]
+
+
+# Cap how many numbered twins (`name (1).ext`, ...) we scan in one directory so
+# a folder with thousands of unrelated numbered files cannot stall a check.
+_MAX_EXISTING_CANDIDATES = 100
+
+
+def _existing_candidates(destination: Path) -> list[Path]:
+    """Return existing regular files matching `destination` or `stem (N).ext`."""
+    parent = destination.parent
+    if not parent.is_dir():
+        return []
+    case_insensitive = sys.platform in ("darwin", "win32")
+    flags = re.IGNORECASE if case_insensitive else 0
+    pattern = re.compile(
+        rf"{re.escape(destination.stem)} \((\d+)\){re.escape(destination.suffix)}",
+        flags,
+    )
+    target_folded = destination.name.casefold()
+    found: list[tuple[int, int, Path]] = []
+    try:
+        with os.scandir(parent) as entries:
+            for entry in entries:
+                if entry.name == destination.name:
+                    found.append((0, 0, Path(entry.path)))
+                    continue
+                if case_insensitive and entry.name.casefold() == target_folded:
+                    found.append((0, 1, Path(entry.path)))
+                    continue
+                m = pattern.fullmatch(entry.name)
+                if m is not None:
+                    found.append((1, int(m.group(1)), Path(entry.path)))
+    except OSError:
+        return []
+    found.sort(key=lambda item: (item[0], item[1]))
+    return [path for _, _, path in found[:_MAX_EXISTING_CANDIDATES]]
+
+
+def find_verified_existing(
+    destination: Path,
+    file_size: int,
+    aes_key: bytes,
+    nonce: bytes,
+    mac_iv_a32: list[int],
+    all_chunks: list[Chunk],
+) -> Path | None:
+    """Return an already-finished file matching the node's size and MAC, or None.
+
+    Checks `destination` and any numbered siblings (`name (1).ext`, ...) so
+    re-running a folder share with duplicate filenames skips finished twins too.
+    Files with a `.mbstate` or `.mbclaim` sidecar are ignored so in-flight or
+    resumable transfers still take the normal resume path.
+    """
+    for candidate in _existing_candidates(destination):
+        if candidate.is_symlink() or not candidate.is_file():
+            continue
+        if state_path_for(candidate).exists():
+            continue
+        if (candidate.parent / (candidate.name + CLAIM_SUFFIX)).exists():
+            continue
+        try:
+            if candidate.stat().st_size != file_size:
+                continue
+        except OSError:
+            continue
+        if _verify_file_on_disk(all_chunks, aes_key, nonce, mac_iv_a32, candidate):
+            return candidate
+    return None
