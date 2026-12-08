@@ -17,10 +17,14 @@ venv/
 coverage.xml
 htmlcov/
 
-# Downloads and their sidecars from local runs
+# Downloads and their sidecars from local runs (keep legacy .mb* patterns too
+# so interrupted pre-rebrand state files containing link keys are never staged)
 *.mpstate
 *.mpstate.*.tmp
 *.mpclaim
+*.mbstate
+*.mbstate.*.tmp
+*.mbclaim
 /downloads/
 # Data folders from the upstream project-local layout
 /Output/
