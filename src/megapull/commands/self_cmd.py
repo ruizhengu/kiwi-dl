@@ -12,7 +12,6 @@ to run instead of having its environment changed under it.
 from __future__ import annotations
 
 import json
-import logging
 import os
 import shutil
 import subprocess
@@ -29,6 +28,7 @@ from ..config import config_dir, data_dir, log_dir
 from ..ui import report
 from ..ui.prompts import confirm, print_error, print_info, print_skip, print_success
 from ..ui.theme import SYMBOL, make_console
+from ..utils.logger import close_file_logging
 
 DIST = "megapull"
 REPO = __url__
@@ -224,10 +224,7 @@ def remove_cmd(purge: bool, dry_run: bool, yes: bool) -> None:
     if not _go_ahead("Remove megapull?", yes):
         return
     if targets:
-        # The process's own log handler holds the log file open; on Windows
-        # that would keep the Logs folder undeletable, so the handlers are
-        # closed before anything is removed. Nothing logs to a file again.
-        logging.shutdown()
+        close_file_logging()
     # Data first: once the tool's environment is gone there is no code left
     # to delete it with.
     for target in targets:

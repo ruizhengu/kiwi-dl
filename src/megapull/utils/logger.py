@@ -224,6 +224,15 @@ class OwnerOnlyRotatingFileHandler(RotatingFileHandler):
         _warn_once(f"file logging disabled: {exc}")
 
 
+def close_file_logging() -> None:
+    """Release CLI log files before purge so shutdown cannot reopen them."""
+    root = logging.getLogger()
+    for handler in root.handlers[:]:
+        if isinstance(handler, OwnerOnlyRotatingFileHandler):
+            root.removeHandler(handler)
+            handler.close()
+
+
 def _register_shutdown_log() -> None:
     global _shutdown_log_registered
     if _shutdown_log_registered:

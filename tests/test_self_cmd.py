@@ -6,6 +6,7 @@ kind is read from a temporary prefix the test lays out.
 
 from __future__ import annotations
 
+import subprocess
 import sys
 from pathlib import Path
 
@@ -149,6 +150,20 @@ def test_remove_purge_deletes_only_megapulls_own_folders(monkeypatch, calls):
     assert result.exit_code == 0, result.output
     assert sorted(p.name for p in home.iterdir()) == ["my-downloads"]
     assert calls == [["pipx", "uninstall", "megapull"]]
+
+
+def test_remove_purge_exits_without_reopening_the_log(monkeypatch):
+    monkeypatch.delenv("MEGAPULL_LOG_FILE", raising=False)
+    result = subprocess.run(
+        [sys.executable, "-m", "megapull", "--log-file", "remove", "--purge", "--yes"],
+        capture_output=True,
+        timeout=30,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    assert b"Deleted " in result.stdout
+    assert not self_cmd.log_dir().exists()
+    assert b"Logging error" not in result.stderr, result.stderr
 
 
 def test_remove_dry_run_lists_and_keeps_everything(monkeypatch, calls):
