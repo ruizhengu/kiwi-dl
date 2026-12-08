@@ -97,6 +97,7 @@ class MultiFileProgressView:
         failed_items: int = 0,
         status: str = "Downloading",
         force: bool = False,
+        refresh: bool = True,
     ) -> None:
         with self._lock:
             now = time.perf_counter()
@@ -123,7 +124,7 @@ class MultiFileProgressView:
                     continue
                 meter = self._row_meters.setdefault(state.key, RollingSpeedMeter(window=5.0))
                 meter.update(max(0, int(state.completed or 0)), now)
-            should_refresh = force or now - self.last_render >= self.min_interval
+            should_refresh = refresh and (force or now - self.last_render >= self.min_interval)
             if should_refresh:
                 self.last_render = now
         # Refresh OUTSIDE self._lock. Rich's auto-refresh thread renders while
@@ -141,7 +142,8 @@ class MultiFileProgressView:
             if success and self.overall_total is not None:
                 self.overall_completed = max(self.overall_completed, self.overall_total)
         # Outside self._lock for the same lock-ordering reason as update().
-        self._live.refresh()
+        # Rich's Live.stop() stops the background refresh thread first and then
+        # performs one authoritative final refresh, avoiding redundant redraws.
         self._live.stop()
         print()
 
@@ -160,10 +162,17 @@ class MultiFileProgressView:
         if self.title:
             title_style = "megapull.error" if self.status == "Failed" else "megapull.title"
             title = _shorten_middle(self.title, width - 2)
-            lines.append(Text(f"{SYMBOL['group']} {title}", style=title_style))
+            lines.append(
+                Text(
+                    f"{SYMBOL['group']} {title}",
+                    style=title_style,
+                    no_wrap=True,
+                    overflow="ellipsis",
+                )
+            )
         if lines:
             lines.append(Text(""))
-        lines.append(Text("Overall", style="bold"))
+        lines.append(Text("Overall", style="bold", no_wrap=True))
         lines.append(
             self._stats_text(
                 self.overall_completed,
@@ -179,7 +188,11 @@ class MultiFileProgressView:
         for _row_number, state in visible:
             symbol, symbol_style = self._state_mark(state.status)
             name = _shorten_middle(state.name, max(10, width - 2))
-            lines.append(Text().append(f"{symbol} ", style=symbol_style).append(name))
+            lines.append(
+                Text(no_wrap=True, overflow="ellipsis")
+                .append(f"{symbol} ", style=symbol_style)
+                .append(name)
+            )
             stats = self._stats_text(
                 state.completed,
                 state.total,
@@ -188,9 +201,16 @@ class MultiFileProgressView:
                 include_elapsed=False,
                 status=state.status,
             )
-            lines.append(Text("  ").append_text(stats))
+            lines.append(Text("  ", no_wrap=True, overflow="crop").append_text(stats))
         if hidden:
-            lines.append(Text(f"  … and {hidden} more files", style="megapull.muted"))
+            lines.append(
+                Text(
+                    f"  … and {hidden} more files",
+                    style="megapull.muted",
+                    no_wrap=True,
+                    overflow="ellipsis",
+                )
+            )
         return Group(*lines)
 
     def _visible_rows(self) -> tuple[list[tuple[int, ProgressFileState]], int]:
@@ -247,7 +267,7 @@ class MultiFileProgressView:
             if done
             else "megapull.error" if failed else "megapull.muted" if stopped else "megapull.value"
         )
-        text = Text()
+        text = Text(no_wrap=True, overflow="crop")
         text.append_text(_rich_bar(percent, bar_width, status))
         text.append(f" {percent:5.1f}%", style="bold")
         text.append(SEPARATOR, style="megapull.muted")
