@@ -16,6 +16,7 @@ from pathlib import Path
 
 from ..utils.helpers import ensure_within_directory, sanitize_filename
 from .crypto import a32_to_bytes, bytes_to_a32, str_to_a32, unpack_file_key
+from .download_verify import _validate_declared_size
 from .downloader import DownloadProgress, DownloadResult, MegaDownloader
 from .errors import NonRetryableTransferError, TransferError, TransferQuotaError
 from .links import LinkType, parse_link, require_link_key
@@ -479,6 +480,18 @@ class MegaFolderDownloader:
         on_progress,
     ) -> DownloadResult:
         """Download one file from inside a public folder share."""
+        if node.raw_key_a32 is None:
+            raise TransferError(message=f"No decryption key for {node.name}")
+        aes_key, nonce, mac_iv_a32 = unpack_file_key(node.raw_key_a32)
+
+        # Check for an already-finished, MAC-verified copy on disk BEFORE
+        # requesting a download URL so skipped files need zero API calls.
+        skipped = self.downloader._try_skip_existing(
+            destination, _validate_declared_size(node.size), aes_key, nonce, mac_iv_a32
+        )
+        if skipped is not None:
+            return skipped
+
         info = self.downloader._get_with_quota_wait(
             lambda: self.api.request(
                 {"a": "g", "g": 1, "n": node.handle},
@@ -487,10 +500,6 @@ class MegaFolderDownloader:
         )
         if "g" not in info:
             raise TransferError(message=f"No download URL for {node.name}")
-
-        if node.raw_key_a32 is None:
-            raise TransferError(message=f"No decryption key for {node.name}")
-        aes_key, nonce, mac_iv_a32 = unpack_file_key(node.raw_key_a32)
 
         # Closure that the downloader can call when the URL expires
         def _resolver() -> str:
@@ -514,4 +523,5 @@ class MegaFolderDownloader:
             source=f"folder:{folder_public_id}/{node.handle}",
             on_progress=on_progress,
             url_resolver=_resolver,
+            check_existing=False,
         )

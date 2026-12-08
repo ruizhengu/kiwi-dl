@@ -60,10 +60,10 @@ kiwi-dl info 'https://mega.nz/folder/ID#KEY' --json      # inspect without downl
 - `--select` / `-I '*.mp4'` / `-X '*.txt'` — pick or glob-filter files in a folder
 - `-P N` / `-w N` / `-l KBPS` — parallel files, connections per file, total speed cap
 - `-p PASS` (or `KIWI_DL_PASSWORD`) — password-protected `#P!` links
-- `--overwrite` — replace existing files (by default clashes are saved as `name (1).ext`)
+- `--overwrite` — replace existing files (by default, files whose bytes already match the link's MAC are skipped; unrelated clashes are saved as `name (1).ext`; pass `--no-skip-existing` to force a new copy)
 - `--json` — emit one JSON record per file on stdout for scripts
 
-Re-run the same command to resume an unfinished download. `Ctrl-C` stops promptly and keeps completed chunks.
+Re-run the same command to resume unfinished downloads and skip already-verified files. `Ctrl-C` stops promptly and keeps completed chunks.
 
 ## Quota & Proxies
 

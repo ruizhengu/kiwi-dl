@@ -45,6 +45,8 @@ def _print_summary(
 ) -> None:
     """The closing block: what was saved, where, and what is left on the disk."""
     rows = [("Downloaded", f"{format_bytes(tally.total_bytes)} · {tally.files} file(s)")]
+    if tally.skipped:
+        rows.append(("Skipped", f"{tally.skipped} file(s) (already complete, verified)"))
     if failures:
         rows.append(("Failed", f"{failures} item(s), listed above"))
     if quota_stops:
@@ -113,6 +115,14 @@ def _read_links_file(path: Path) -> list[str]:
     "existing file is preserved and a unique name is used instead.",
 )
 @click.option(
+    "--skip-existing/--no-skip-existing",
+    "skip_existing",
+    default=True,
+    show_default=True,
+    help="Skip existing files whose bytes match the link's MAC instead of "
+    "saving a numbered copy.",
+)
+@click.option(
     "--rename",
     default=None,
     help="Override the filename (only for single-file links).",
@@ -177,6 +187,7 @@ def download(
     password: str | None,
     no_verify: bool,
     overwrite: bool,
+    skip_existing: bool,
     rename: str | None,
     proxy: str | None,
     input_file: Path | None,
@@ -283,6 +294,7 @@ def download(
             quota_max_wait_loops=cfg.quota_max_wait_loops,
             keep_state_files_on_error=cfg.keep_state_files_on_error,
             overwrite=overwrite,
+            skip_existing=skip_existing,
             limiter=shared_limiter,
             auto_resume=cfg.auto_resume,
             user_agent=cfg.user_agent,
