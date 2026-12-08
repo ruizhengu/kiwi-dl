@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "megapull"
-version = "0.2.1"
+version = "0.3.0"
 description = "Download public MEGA links from the terminal, with SmartProxy-style quota recovery. Not affiliated with Mega Limited."
 readme = "README.md"
 license = "MIT"

@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.3.0 - 2026-12-08
+
+### Rebrand: `kiwi-dl` → `megapull`
+
+- **New name and CLI commands.** The project, Python package, and CLI are now
+  `megapull` (short alias `mpull`, replacing `kdl`).
+- **Breaking changes from `0.2.x`:**
+  - Environment variables are now prefixed `MEGAPULL_*` (`MEGAPULL_HOME`,
+    `MEGAPULL_PASSWORD`, `MEGAPULL_REF`, `MEGAPULL_LOG_DIR`, `MEGAPULL_LOG_FILE`,
+    `MEGAPULL_RUN_ID`, `MEGAPULL_SOURCE`, `MEGAPULL_INSTALLER`).
+  - Default config, data, and log directories moved from `kiwi-dl` to `megapull`.
+  - Download sidecar files changed from `.mbstate` / `.mbclaim` to
+    `.mpstate` / `.mpclaim`.
+  - Shell completions now use `eval "$(megapull completion zsh)"` (and `bash`/`fish`).
+- **New branding.** Updated `assets/icon.svg`, `assets/demo.svg`, and added
+  `assets/social-preview.png`.
+
+### New features
+
+- **Skip verified existing files.** Re-running a download now checks existing
+  files against the MEGA node MAC and skips already-complete matches instead of
+  creating numbered duplicates. Pass `--no-skip-existing` to force a new copy.
+
+### Bug fixes
+
+- **Windows PowerShell 5.1 installer.** Stripped the UTF-8 BOM and non-ASCII
+  characters from `install.ps1` so `irm ... | iex` parses cleanly on PowerShell 5.1.
+- **Clean `--purge` teardown.** `megapull remove --purge` no longer reopens log
+  files after removing the log directory.
+
 ## 0.2.1 - 2026-11-24
 
 ### Bug fixes
