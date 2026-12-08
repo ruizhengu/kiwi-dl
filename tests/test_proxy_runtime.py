@@ -8,9 +8,9 @@ from unittest.mock import patch
 
 import pytest
 
-from kiwi_dl.config import Config
-from kiwi_dl.proxy import runtime
-from kiwi_dl.proxy.smart_proxy import SmartProxyPool
+from megapull.config import Config
+from megapull.proxy import runtime
+from megapull.proxy.smart_proxy import SmartProxyPool
 
 
 def _set_data_dir(tmp_path: Path):
@@ -100,7 +100,7 @@ def test_adding_proxies_is_what_turns_them_on(tmp_path: Path) -> None:
 
 
 def test_a_config_from_the_old_switch_loads_with_a_warning(tmp_path: Path, caplog) -> None:
-    from kiwi_dl.config import ConfigStore
+    from megapull.config import ConfigStore
 
     path = tmp_path / "config.json"
     path.write_text('{"smart_proxy_enabled": false, "max_workers": 4}', encoding="utf-8")

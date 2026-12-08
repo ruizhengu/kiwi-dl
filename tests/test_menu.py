@@ -13,12 +13,12 @@ import pytest
 from click.testing import CliRunner
 from rich.console import Console
 
-from kiwi_dl import cli as cli_module
-from kiwi_dl.commands import menu_cmd
-from kiwi_dl.commands.menu_cmd import Menu
-from kiwi_dl.ui import menu
-from kiwi_dl.ui.menu import DOWN, ENTER, QUIT, UP, Choice, select
-from kiwi_dl.ui.theme import SYMBOL, THEME
+from megapull import cli as cli_module
+from megapull.commands import menu_cmd
+from megapull.commands.menu_cmd import Menu
+from megapull.ui import menu
+from megapull.ui.menu import DOWN, ENTER, QUIT, UP, Choice, select
+from megapull.ui.theme import SYMBOL, THEME
 
 FILE_LINK = "https://mega.nz/file/ABCDEFGH#" + "k" * 43
 FOLDER_LINK = "https://mega.nz/folder/ABCDEFGH#" + "k" * 22
@@ -147,7 +147,7 @@ def test_a_link_password_goes_through_the_environment_never_argv(tmp_path):
     app, runner = _menu(PASSWORD_LINK, str(tmp_path), secret="hunter2")
     app.download()
     args, env = runner.calls[0]
-    assert env == {"KIWI_DL_PASSWORD": "hunter2"}
+    assert env == {"MEGAPULL_PASSWORD": "hunter2"}
     assert "hunter2" not in " ".join(args)
 
 
@@ -235,11 +235,11 @@ def test_run_child_passes_the_password_in_the_environment(monkeypatch):
         "Popen",
         lambda argv, env=None: children.append(_FakeChild(argv, env)) or children[-1],
     )
-    menu_cmd.run_child(["download", FILE_LINK], {"KIWI_DL_PASSWORD": "pw"})
+    menu_cmd.run_child(["download", FILE_LINK], {"MEGAPULL_PASSWORD": "pw"})
     (child,) = children
-    assert child.argv[1:3] == ["-m", "kiwi_dl"]
+    assert child.argv[1:3] == ["-m", "megapull"]
     assert "pw" not in child.argv
-    assert child.env["KIWI_DL_PASSWORD"] == "pw"
+    assert child.env["MEGAPULL_PASSWORD"] == "pw"
     assert "PATH" in child.env  # the rest of the environment is kept
 
 
@@ -257,17 +257,17 @@ def test_ctrl_c_waits_for_the_download_to_stop_instead_of_killing_it(monkeypatch
 
 
 # --------------------------------------------------------------------------
-# `kiwi-dl` with no command
+# `megapull` with no command
 # --------------------------------------------------------------------------
 
 
-def test_without_a_terminal_bare_kiwi_dl_prints_help():
+def test_without_a_terminal_bare_megapull_prints_help():
     result = CliRunner().invoke(cli_module.cli, [])
     assert result.exit_code == 0
     assert "Usage:" in result.output and "interactive menu" in result.output
 
 
-def test_on_a_terminal_bare_kiwi_dl_opens_the_menu(monkeypatch):
+def test_on_a_terminal_bare_megapull_opens_the_menu(monkeypatch):
     opened = []
     monkeypatch.setattr(cli_module, "_interactive", lambda: True)
     monkeypatch.setattr(menu_cmd, "run_menu", lambda: opened.append(True) or 0)

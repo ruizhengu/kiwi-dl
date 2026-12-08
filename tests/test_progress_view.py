@@ -19,8 +19,8 @@ import threading
 
 import pytest
 
-import kiwi_dl.ui.progress as progress_module
-from kiwi_dl.ui.progress import MultiFileProgressView, ProgressFileState
+import megapull.ui.progress as progress_module
+from megapull.ui.progress import MultiFileProgressView, ProgressFileState
 
 
 class _ProbeLive:

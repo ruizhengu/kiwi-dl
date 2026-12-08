@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from kiwi_dl.core.folder_downloader import FolderNode, MegaFolderDownloader
+from megapull.core.folder_downloader import FolderNode, MegaFolderDownloader
 
 
 def _folder(handle: str, parent: str, name: str) -> FolderNode:

@@ -6,7 +6,7 @@ import struct
 
 import pytest
 
-from kiwi_dl.core.hashcash import (
+from megapull.core.hashcash import (
     PREFIX_BYTES,
     REPEAT,
     TOKEN_BYTES,
@@ -37,8 +37,7 @@ def test_parse_challenge_rejects_malformed():
         parse_challenge("1:nope:1731410499:" + _encode_b64url(b"A" * TOKEN_BYTES))
 
 
-def test_solve_easy_challenge_finds_nonce(monkeypatch):
-    monkeypatch.setenv("KIWI_DL_HASHCASH_NATIVE", "0")
+def test_solve_easy_challenge_finds_nonce():
     # Easiness 0 → threshold = 1 << 3 = 8, expect a hit within a few seconds.
     # Use a deterministic token so the test is reproducible.
     token = b"\x01" * TOKEN_BYTES
@@ -52,8 +51,7 @@ def test_solve_easy_challenge_finds_nonce(monkeypatch):
     assert head <= challenge.threshold
 
 
-def test_build_solution_header_format(monkeypatch):
-    monkeypatch.setenv("KIWI_DL_HASHCASH_NATIVE", "0")
+def test_build_solution_header_format():
     token = b"\x02" * TOKEN_BYTES
     header = f"1:192:1731410499:{_encode_b64url(token)}"
     solution = build_solution_header(header, timeout=30.0)

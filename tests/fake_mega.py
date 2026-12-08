@@ -25,7 +25,7 @@ from types import SimpleNamespace
 import requests
 from Crypto.Cipher import AES
 
-from kiwi_dl.core.crypto import (
+from megapull.core.crypto import (
     ATTR_PREFIX,
     b64_url_encode,
     bytes_to_a32,
@@ -168,7 +168,7 @@ def share_listing(
 
 def attrs_of(blob_b64: str, key: bytes) -> dict | None:
     """Decrypt an attribute blob the way MEGA's own reader would."""
-    from kiwi_dl.core.crypto import b64_url_decode, decrypt_attributes
+    from megapull.core.crypto import b64_url_decode, decrypt_attributes
 
     return decrypt_attributes(b64_url_decode(blob_b64), key)
 
@@ -266,7 +266,7 @@ class FakeCdn:
     def __init__(self, size: int = 3 * 1024 * 1024, block_delay: float = 0.0):
         from Crypto.Cipher import AES
 
-        from kiwi_dl.core.chunks import (
+        from megapull.core.chunks import (
             chunk_mac,
             combine_chunk_macs,
             condense_mac,

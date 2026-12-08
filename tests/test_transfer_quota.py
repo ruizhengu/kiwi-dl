@@ -17,12 +17,12 @@ import json
 import pytest
 from click.testing import CliRunner
 
-from kiwi_dl.cli import cli
-from kiwi_dl.core.download_transport import URL_EXPIRY_STATUS, quota_time_left
-from kiwi_dl.core.downloader import MegaDownloader
-from kiwi_dl.core.errors import QuotaError, TransferQuotaError, format_time_left
-from kiwi_dl.core.state import load_state
-from kiwi_dl.ui.machine_output import error_code_for
+from megapull.cli import cli
+from megapull.core.download_transport import URL_EXPIRY_STATUS, quota_time_left
+from megapull.core.downloader import MegaDownloader
+from megapull.core.errors import QuotaError, TransferQuotaError, format_time_left
+from megapull.core.state import load_state
+from megapull.ui.machine_output import error_code_for
 from tests.fake_mega import FakeCdn
 
 KiB = 1024
@@ -110,8 +110,8 @@ def test_format_time_left(seconds, text):
 
 
 def test_the_json_record_names_the_quota_and_its_reset_time(tmp_path, monkeypatch):
-    monkeypatch.setenv("KIWI_DL_HOME", str(tmp_path / "user"))
-    monkeypatch.setenv("KIWI_DL_LOG_DIR", str(tmp_path / "logs"))
+    monkeypatch.setenv("MEGAPULL_HOME", str(tmp_path / "user"))
+    monkeypatch.setenv("MEGAPULL_LOG_DIR", str(tmp_path / "logs"))
 
     def over_quota(self, url, output_dir, **kwargs):
         raise TransferQuotaError(time_left=1800)
@@ -131,8 +131,8 @@ def test_the_json_record_names_the_quota_and_its_reset_time(tmp_path, monkeypatc
 def test_a_folder_file_record_names_its_reset_time_too(tmp_path, monkeypatch):
     """Each file of a folder download gets its own record; a quota stop on one
     carries the reset time like the single-file record does."""
-    from kiwi_dl.commands.download_support import _folder_progress_callbacks
-    from kiwi_dl.ui.machine_output import MachineOutput
+    from megapull.commands.download_support import _folder_progress_callbacks
+    from megapull.ui.machine_output import MachineOutput
 
     class _Progress:
         def add_item(self, name, *args):

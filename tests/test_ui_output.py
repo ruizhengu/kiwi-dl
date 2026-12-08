@@ -8,11 +8,11 @@ from pathlib import Path
 import pytest
 from rich.console import Console
 
-from kiwi_dl.commands import download_cmd
-from kiwi_dl.commands.download_support import RunTally
-from kiwi_dl.ui import prompts, report
-from kiwi_dl.ui.progress import MultiFileProgressView
-from kiwi_dl.ui.theme import SYMBOL, THEME, styled_prompt
+from megapull.commands import download_cmd
+from megapull.commands.download_support import RunTally
+from megapull.ui import prompts, report
+from megapull.ui.progress import MultiFileProgressView
+from megapull.ui.theme import SYMBOL, THEME, styled_prompt
 
 
 def _console(color: bool = False) -> Console:

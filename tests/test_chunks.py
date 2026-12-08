@@ -1,6 +1,6 @@
 """Tests for chunking and per-chunk MACs."""
 
-from kiwi_dl.core.chunks import (
+from megapull.core.chunks import (
     chunk_count,
     chunk_mac,
     combine_chunk_macs,

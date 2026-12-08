@@ -1,8 +1,8 @@
 """Shared test setup.
 
 The only thing here is a containment guard: without it any test that saves
-config or a proxy pool writes into the OPERATOR'S kiwi-dl directories
-(`~/Library/Application Support/kiwi-dl`, or the XDG ones), silently changing
+config or a proxy pool writes into the OPERATOR'S megapull directories
+(`~/Library/Application Support/megapull`, or the XDG ones), silently changing
 their proxy policy or download settings.
 """
 
@@ -20,7 +20,7 @@ def _isolate_user_dir(tmp_path_factory, monkeypatch):
     location still just calls `monkeypatch.setenv` itself - it runs after this
     fixture and wins.
     """
-    root = tmp_path_factory.mktemp("kiwi-dl-home")
-    monkeypatch.setenv("KIWI_DL_HOME", str(root))
-    monkeypatch.setenv("KIWI_DL_LOG_DIR", str(root / "Logs"))
+    root = tmp_path_factory.mktemp("megapull-home")
+    monkeypatch.setenv("MEGAPULL_HOME", str(root))
+    monkeypatch.setenv("MEGAPULL_LOG_DIR", str(root / "Logs"))
     return root

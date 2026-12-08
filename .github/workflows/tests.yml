@@ -38,15 +38,15 @@ jobs:
       - name: Run tests
         # -n auto comes from addopts in pyproject.toml, so a local run and this
         # job fan out the same way. Coverage is currently ~86%; the gate is 84.
-        run: pytest --cov=kiwi_dl --cov-report=term --cov-fail-under=84
+        run: pytest --cov=megapull --cov-report=term --cov-fail-under=84
 
       # The console scripts are how a pip/pipx install is actually run.
       - name: Smoke-test installed commands
         run: |
-          kdl --help
-          kdl --version
-          kiwi-dl --help
-          python -m kiwi_dl --help
+          mpull --help
+          mpull --version
+          megapull --help
+          python -m megapull --help
 
   # install.sh / install.ps1 the way a user runs them, with each installer they
   # support: uv on macOS, pipx on Ubuntu, both on Windows. The source is this
@@ -83,39 +83,39 @@ jobs:
       - if: matrix.os == 'windows-latest'
         name: Install with install.ps1
         env:
-          KIWI_DL_SOURCE: ${{ github.workspace }}
-          KIWI_DL_INSTALLER: ${{ matrix.installer }}
+          MEGAPULL_SOURCE: ${{ github.workspace }}
+          MEGAPULL_INSTALLER: ${{ matrix.installer }}
         run: ./install.ps1
 
       - if: matrix.os != 'windows-latest'
         name: Install with install.sh
         env:
-          KIWI_DL_SOURCE: ${{ github.workspace }}
-          KIWI_DL_INSTALLER: ${{ matrix.installer }}
+          MEGAPULL_SOURCE: ${{ github.workspace }}
+          MEGAPULL_INSTALLER: ${{ matrix.installer }}
         run: bash install.sh
 
       - if: matrix.os != 'windows-latest'
         name: Use, update and remove the installed tool
         run: |
           export PATH="$HOME/.local/bin:$PATH"
-          kiwi-dl --version
-          kdl --help > /dev/null
-          kiwi-dl update --dry-run
-          kiwi-dl completion zsh > /dev/null
-          kiwi-dl remove --purge --yes
+          megapull --version
+          mpull --help > /dev/null
+          megapull update --dry-run
+          megapull completion zsh > /dev/null
+          megapull remove --purge --yes
           hash -r
-          if command -v kiwi-dl; then echo "kiwi-dl is still installed"; exit 1; fi
+          if command -v megapull; then echo "megapull is still installed"; exit 1; fi
 
       # A fresh install is not on PATH in the same session on Windows either;
       # the shim folder is added here the way the installer's note tells the
       # user to open a new terminal for. No `remove`: Windows cannot delete a
       # running program's directory, so the tool cannot remove its own uv/pipx
-      # environment from inside it - `kiwi-dl remove` says so there.
+      # environment from inside it - `megapull remove` says so there.
       - if: matrix.os == 'windows-latest'
         name: Use and update the installed tool (Windows)
         run: |
           $env:PATH += ";$env:USERPROFILE\.local\bin"
-          kiwi-dl --version
-          kdl --help | Out-Null
-          kiwi-dl update --dry-run
-          kiwi-dl completion zsh | Out-Null
+          megapull --version
+          mpull --help | Out-Null
+          megapull update --dry-run
+          megapull completion zsh | Out-Null

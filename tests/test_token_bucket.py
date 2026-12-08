@@ -10,7 +10,7 @@ from __future__ import annotations
 import threading
 import time
 
-from kiwi_dl.utils.speed import NoOpLimiter, TokenBucket, make_limiter
+from megapull.utils.speed import NoOpLimiter, TokenBucket, make_limiter
 
 
 class FakeClock:

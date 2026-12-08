@@ -15,10 +15,10 @@ import time
 
 import pytest
 
-import kiwi_dl.ui.progress as progress_module
-from kiwi_dl.ui.progress import MultiFileProgressView
-from kiwi_dl.ui.transfer_progress import TransferProgress
-from kiwi_dl.utils.redaction import redact_link
+import megapull.ui.progress as progress_module
+from megapull.ui.progress import MultiFileProgressView
+from megapull.ui.transfer_progress import TransferProgress
+from megapull.utils.redaction import redact_link
 
 
 class _NoOpLive:

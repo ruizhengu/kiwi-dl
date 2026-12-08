@@ -1,4 +1,4 @@
-"""Ordering, durability and metadata safety of `.mbstate` files.
+"""Ordering, durability and metadata safety of `.mpstate` files.
 
 Historical defects covered here:
 
@@ -22,8 +22,8 @@ from pathlib import Path
 
 import pytest
 
-import kiwi_dl.core.state as state_module
-from kiwi_dl.core.state import (
+import megapull.core.state as state_module
+from megapull.core.state import (
     StateCorruptionError,
     TransferState,
     clear_state,
@@ -210,7 +210,7 @@ def test_save_state_preserves_trailing_ctrl_z_byte(tmp_path):
 
 
 def test_clear_state_does_not_unlink_while_a_writer_holds_the_lock(tmp_path, monkeypatch):
-    from kiwi_dl.utils.filelock import FileLock
+    from megapull.utils.filelock import FileLock
 
     monkeypatch.setattr(state_module, "STATE_LOCK_TIMEOUT", 0.2)
     destination = tmp_path / "out.bin"
@@ -315,7 +315,7 @@ def test_bad_metadata_is_quarantined_at_load_not_raised_at_use(tmp_path, metadat
     path.write_text(payload, encoding="utf-8")
 
     assert load_state(destination) is None  # must not raise
-    backups = list(tmp_path.glob("out.bin.mbstate.corrupt.*"))
+    backups = list(tmp_path.glob("out.bin.mpstate.corrupt.*"))
     assert len(backups) == 1 and backups[0].read_text(encoding="utf-8") == payload
 
 
@@ -328,7 +328,7 @@ def test_valid_download_metadata_still_loads(tmp_path):
     state = load_state(destination)
     assert state is not None
     assert bytes.fromhex(state.metadata["aes_key"]) == bytes(range(16))
-    assert not list(tmp_path.glob("out.bin.mbstate.corrupt.*"))
+    assert not list(tmp_path.glob("out.bin.mpstate.corrupt.*"))
 
 
 def test_a_download_state_round_trips_its_metadata(tmp_path):

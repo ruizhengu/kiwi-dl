@@ -14,8 +14,8 @@ import hashlib
 
 import pytest
 
-import kiwi_dl.core.hashcash as hashcash
-from kiwi_dl.core.hashcash import (
+import megapull.core.hashcash as hashcash
+from megapull.core.hashcash import (
     REPEAT,
     TOKEN_BYTES,
     HashcashChallenge,
@@ -76,10 +76,7 @@ def test_challenge_without_exactly_four_fields_is_rejected(header: str) -> None:
         parse_challenge(header)
 
 
-def test_solution_header_echoes_the_token_and_carries_a_prefix_that_verifies(
-    monkeypatch,
-) -> None:
-    monkeypatch.setenv("KIWI_DL_HASHCASH_NATIVE", "0")
+def test_solution_header_echoes_the_token_and_carries_a_prefix_that_verifies() -> None:
     token = bytes(range(TOKEN_BYTES))
     token_b64 = _b64url(token)
 

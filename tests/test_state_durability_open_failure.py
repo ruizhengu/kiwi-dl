@@ -19,7 +19,7 @@ import os
 
 import pytest
 
-from kiwi_dl.core.state import (
+from megapull.core.state import (
     StateDurabilityError,
     TransferState,
     load_state,

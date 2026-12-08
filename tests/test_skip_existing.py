@@ -8,12 +8,12 @@ from pathlib import Path
 
 import pytest
 
-from kiwi_dl.core.chunks import chunk_mac, combine_chunk_macs, condense_mac, iter_chunks
-from kiwi_dl.core.download_verify import find_verified_existing
-from kiwi_dl.core.downloader import MegaDownloader
-from kiwi_dl.core.folder_downloader import FolderNode, MegaFolderDownloader
-from kiwi_dl.core.state import TransferState, save_state
-from kiwi_dl.utils.helpers import CLAIM_SUFFIX
+from megapull.core.chunks import chunk_mac, combine_chunk_macs, condense_mac, iter_chunks
+from megapull.core.download_verify import find_verified_existing
+from megapull.core.downloader import MegaDownloader
+from megapull.core.folder_downloader import FolderNode, MegaFolderDownloader
+from megapull.core.state import TransferState, save_state
+from megapull.utils.helpers import CLAIM_SUFFIX
 from tests.fake_mega import FakeCdn, pack_file_key
 
 AES_KEY = bytes(range(16))
@@ -97,12 +97,12 @@ def test_find_verified_existing_rejects_same_size_different_bytes(tmp_path):
     assert hit is None
 
 
-def test_find_verified_existing_ignores_files_with_mbstate_or_mbclaim(tmp_path):
+def test_find_verified_existing_ignores_files_with_mpstate_or_mpclaim(tmp_path):
     data = b"in-flight bytes" * 64
     chunks = list(iter_chunks(len(data)))
     mac_iv = _mac_iv_for(data)
 
-    # With .mbstate
+    # With .mpstate
     with_state = tmp_path / "a.bin"
     with_state.write_bytes(data)
     save_state(
@@ -116,7 +116,7 @@ def test_find_verified_existing_ignores_files_with_mbstate_or_mbclaim(tmp_path):
     )
     assert find_verified_existing(with_state, len(data), AES_KEY, NONCE, mac_iv, chunks) is None
 
-    # With .mbclaim
+    # With .mpclaim
     with_claim = tmp_path / "b.bin"
     with_claim.write_bytes(data)
     (tmp_path / ("b.bin" + CLAIM_SUFFIX)).write_text("lock", encoding="utf-8")
@@ -143,7 +143,7 @@ def test_find_verified_existing_ignores_symlinks(tmp_path):
 
 
 def _run_fake_download(monkeypatch, tmp_path, cdn: FakeCdn, **dl_kwargs):
-    monkeypatch.setattr("kiwi_dl.core.inflight.requests.get", cdn.get)
+    monkeypatch.setattr("megapull.core.inflight.requests.get", cdn.get)
     dl = MegaDownloader(api=None, max_workers=2, **dl_kwargs)
     return dl._run_download(
         cdn_url="https://cdn.test/dl",
@@ -247,10 +247,10 @@ def test_folder_skip_makes_no_download_url_api_call(tmp_path):
 
 
 def test_download_file_reports_skip_in_json_and_does_not_run_hook(monkeypatch, tmp_path):
-    from kiwi_dl.commands.download_support import RunTally, _download_file
-    from kiwi_dl.core.downloader import DownloadResult
-    from kiwi_dl.ui.machine_output import MachineOutput
-    from kiwi_dl.ui.transfer_progress import TransferProgress
+    from megapull.commands.download_support import RunTally, _download_file
+    from megapull.core.downloader import DownloadResult
+    from megapull.ui.machine_output import MachineOutput
+    from megapull.ui.transfer_progress import TransferProgress
 
     emitted: list[dict] = []
     machine = MachineOutput(True)
@@ -258,7 +258,7 @@ def test_download_file_reports_skip_in_json_and_does_not_run_hook(monkeypatch, t
 
     hook_calls: list[Path] = []
     monkeypatch.setattr(
-        "kiwi_dl.commands.download_support.run_post_transfer_command",
+        "megapull.commands.download_support.run_post_transfer_command",
         lambda cmd, path: hook_calls.append(path),
     )
 
@@ -296,10 +296,10 @@ def test_download_file_reports_skip_in_json_and_does_not_run_hook(monkeypatch, t
 
 def test_folder_progress_handles_twin_and_duplicate_name_skips(tmp_path):
     """Manifest entries for duplicate/twin names must resolve as skipped, never auto-canceled."""
-    from kiwi_dl.commands.download_support import _folder_progress_callbacks
-    from kiwi_dl.core.downloader import DownloadResult
-    from kiwi_dl.ui.machine_output import MachineOutput
-    from kiwi_dl.ui.transfer_progress import TransferProgress
+    from megapull.commands.download_support import _folder_progress_callbacks
+    from megapull.core.downloader import DownloadResult
+    from megapull.ui.machine_output import MachineOutput
+    from megapull.ui.transfer_progress import TransferProgress
 
     planned = tmp_path / "dup.txt"
     twin = tmp_path / "dup (1).txt"
@@ -366,7 +366,7 @@ def test_find_verified_existing_zero_byte_and_edge_filenames(tmp_path):
 
 
 def test_find_verified_existing_case_insensitive_on_mac_and_windows(monkeypatch, tmp_path):
-    from kiwi_dl.core import download_verify as dv
+    from megapull.core import download_verify as dv
 
     monkeypatch.setattr(dv.sys, "platform", "darwin")
     data = b"case check" * 64
@@ -380,7 +380,7 @@ def test_find_verified_existing_case_insensitive_on_mac_and_windows(monkeypatch,
 
 
 def test_folder_non_matching_same_size_is_not_hashed_twice(monkeypatch, tmp_path):
-    from kiwi_dl.core import download_verify as dv
+    from megapull.core import download_verify as dv
 
     cdn = FakeCdn(size=64_000)
     dest = tmp_path / "movie.bin"
@@ -395,7 +395,7 @@ def test_folder_non_matching_same_size_is_not_hashed_twice(monkeypatch, tmp_path
         return real_verify(*args, **kwargs)
 
     monkeypatch.setattr(dv, "_verify_file_on_disk", counting_verify)
-    monkeypatch.setattr("kiwi_dl.core.inflight.requests.get", cdn.get)
+    monkeypatch.setattr("megapull.core.inflight.requests.get", cdn.get)
 
     class _StubApi:
         def request(self, *args, **kwargs):

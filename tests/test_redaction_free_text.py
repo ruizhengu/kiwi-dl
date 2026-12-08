@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import pytest
 
-from kiwi_dl.utils.redaction import REDACTED, redact_text, sanitize
+from megapull.utils.redaction import REDACTED, redact_text, sanitize
 
 REDACTED_CASES = [
     ("password: hunter2-fake", "hunter2-fake"),
@@ -197,7 +197,7 @@ def test_machine_json_records_are_sanitized_end_to_end(tmp_path, capsys):
     import io
     import json as _json
 
-    from kiwi_dl.ui.machine_output import MachineOutput
+    from megapull.ui.machine_output import MachineOutput
 
     out = MachineOutput(enabled=True)
     out._stream = io.StringIO()
@@ -218,9 +218,9 @@ def test_cli_error_text_is_sanitized(tmp_path, monkeypatch):
     """A secret inside an exception message must not reach stderr verbatim."""
     from click.testing import CliRunner
 
-    from kiwi_dl.cli import cli
+    from megapull.cli import cli
 
-    monkeypatch.setenv("KIWI_DL_HOME", str(tmp_path / "User"))
+    monkeypatch.setenv("MEGAPULL_HOME", str(tmp_path / "User"))
     runner = CliRunner()  # streams mixed: assert over everything the user sees
     result = runner.invoke(cli, ["download", "https://mega.nz/file/ABCD1234#SUPERSECRETKEYVALUE"])
     assert "SUPERSECRETKEYVALUE" not in result.output

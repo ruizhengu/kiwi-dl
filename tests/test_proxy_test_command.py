@@ -1,4 +1,4 @@
-"""`kiwi-dl proxy test` must find the proxies that reach MEGA, without leaking them.
+"""`megapull proxy test` must find the proxies that reach MEGA, without leaking them.
 
 The pool was write-only in practice: `proxy list` shows the entries and their
 success/failure counters, but a freshly imported list has all-zero counters, so
@@ -10,7 +10,7 @@ Three properties are load-bearing and each has a test here:
 * the verdict - a proxy works only when MEGA itself answered through it (an
   open port that is not a proxy does not count, nor does a proxy answering
   for itself), and the exit code is non-zero only when NOTHING worked (that
-  is what a `kiwi-dl proxy test && kdl ...` script keys on);
+  is what a `megapull proxy test && mpull ...` script keys on);
 * redaction - a pooled URL routinely carries `user:pass@`, and `proxy add` /
   `proxy import` store it exactly as typed, so the schemeless form that
   bypassed `redact_text` must go through `_safe_source`;
@@ -37,9 +37,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import pytest
 from click.testing import CliRunner
 
-from kiwi_dl.commands import proxy_cmd as proxy_module
-from kiwi_dl.commands.proxy_cmd import proxy_cmd
-from kiwi_dl.ui.theme import make_console
+from megapull.commands import proxy_cmd as proxy_module
+from megapull.commands.proxy_cmd import proxy_cmd
+from megapull.ui.theme import make_console
 
 PASSWORD = "SENTINEL_PASSWORD"
 TOKEN = "SENTINEL_TOKEN"
@@ -48,7 +48,7 @@ TOKEN = "SENTINEL_TOKEN"
 @pytest.fixture
 def pool_dir(tmp_path, monkeypatch):
     """Point the proxy store at an isolated directory (same as the other suites)."""
-    monkeypatch.setattr("kiwi_dl.proxy.runtime.data_dir", lambda: tmp_path)
+    monkeypatch.setattr("megapull.proxy.runtime.data_dir", lambda: tmp_path)
     return tmp_path
 
 
@@ -133,7 +133,7 @@ def dead_port():
 
 
 def _run(args, **cfg_kwargs):
-    from kiwi_dl.config import Config
+    from megapull.config import Config
 
     return CliRunner().invoke(proxy_cmd, args, obj={"config": Config(**cfg_kwargs)})
 
@@ -366,7 +366,7 @@ def test_a_pool_larger_than_the_thread_cap_still_reports(pool_dir, monkeypatch, 
 
 def test_a_stuck_probe_cannot_hold_the_process_open_after_the_report(monkeypatch):
     """`concurrent.futures` joins its workers at interpreter exit, so one probe
-    stuck in a connect kept `kiwi-dl proxy test` alive for its whole timeout
+    stuck in a connect kept `megapull proxy test` alive for its whole timeout
     after printing the report, and Ctrl-C printed "Aborted!" then hung as long.
     Probe threads must be daemons: still running, but never awaited at exit."""
     import threading
@@ -412,7 +412,7 @@ def test_keep_working_keeps_exactly_the_proxies_that_worked(pool_dir, monkeypatc
 
     assert result.exit_code == 0, result.output
     assert "Kept 1 working" in result.output
-    from kiwi_dl.proxy.runtime import _load_persisted_pool
+    from megapull.proxy.runtime import _load_persisted_pool
 
     assert [e.url for e in _load_persisted_pool().list()] == [good]
 
@@ -451,7 +451,7 @@ def test_a_long_list_is_summarised_and_probed_on_a_bounded_set_of_threads(pool_d
 
 
 def test_the_proxy_lists_entries_are_fetched_and_tested(pool_dir, monkeypatch):
-    from kiwi_dl.proxy.lists import ListRefresher
+    from megapull.proxy.lists import ListRefresher
 
     assert _run(["add-list", "https://lists.invalid/s5.txt", "--scheme", "socks5"]).exit_code == 0
     real_init = ListRefresher.__init__

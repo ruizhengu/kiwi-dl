@@ -9,10 +9,10 @@ from __future__ import annotations
 
 import pytest
 
-from kiwi_dl.core.api import MegaAPIClient
-from kiwi_dl.core.downloader import MegaDownloader
-from kiwi_dl.core.errors import MegaError, TransferError
-from kiwi_dl.proxy.smart_proxy import SmartProxyPool
+from megapull.core.api import MegaAPIClient
+from megapull.core.downloader import MegaDownloader
+from megapull.core.errors import MegaError, TransferError
+from megapull.proxy.smart_proxy import SmartProxyPool
 
 # ---------------------------------------------------------------------------
 # MegaAPIClient._request_proxies

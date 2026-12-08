@@ -21,8 +21,8 @@ from types import SimpleNamespace
 import pytest
 import requests
 
-from kiwi_dl.core.api import MegaAPIClient
-from kiwi_dl.core.errors import MegaError
+from megapull.core.api import MegaAPIClient
+from megapull.core.errors import MegaError
 
 
 class _Pool:

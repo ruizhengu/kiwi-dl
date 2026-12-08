@@ -18,9 +18,9 @@ coverage.xml
 htmlcov/
 
 # Downloads and their sidecars from local runs
-*.mbstate
-*.mbstate.*.tmp
-*.mbclaim
+*.mpstate
+*.mpstate.*.tmp
+*.mpclaim
 /downloads/
 # Data folders from the upstream project-local layout
 /Output/

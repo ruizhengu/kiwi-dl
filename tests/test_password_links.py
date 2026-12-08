@@ -4,8 +4,8 @@ import os
 
 import pytest
 
-from kiwi_dl.core.crypto import decrypt_password_link
-from kiwi_dl.core.links import LinkType, parse_link, resolve_password_link
+from megapull.core.crypto import decrypt_password_link
+from megapull.core.links import LinkType, parse_link, resolve_password_link
 from tests.fake_mega import encrypt_password_link
 
 
@@ -58,6 +58,6 @@ def test_password_link_resolve_to_normal():
     resolved = resolve_password_link(parsed, password)
     assert resolved.type == LinkType.FILE
     # public_id should base64-decode back to the original public_handle
-    from kiwi_dl.core.crypto import b64_url_decode
+    from megapull.core.crypto import b64_url_decode
 
     assert b64_url_decode(resolved.public_id) == public_handle

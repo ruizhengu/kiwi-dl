@@ -14,17 +14,17 @@ from pathlib import Path
 
 import pytest
 
-from kiwi_dl.core.crypto import (
+from megapull.core.crypto import (
     a32_to_bytes,
     b64_url_encode,
     bytes_to_a32,
     str_to_a32,
     unpack_file_key,
 )
-from kiwi_dl.core.downloader import DownloadResult, MegaDownloader
-from kiwi_dl.core.errors import TransferError
-from kiwi_dl.core.folder_downloader import FolderNode, MegaFolderDownloader
-from kiwi_dl.utils.selection import (
+from megapull.core.downloader import DownloadResult, MegaDownloader
+from megapull.core.errors import TransferError
+from megapull.core.folder_downloader import FolderNode, MegaFolderDownloader
+from megapull.utils.selection import (
     build_folder_file_filter,
     parse_selection_tokens,
 )

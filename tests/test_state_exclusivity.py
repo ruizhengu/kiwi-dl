@@ -1,9 +1,9 @@
 """`save_state` writes the whole file blind - prove that is safe.
 
 `save_state` serializes the in-memory `TransferState` and replaces the
-`.mbstate` file wholesale. It never re-reads and merges. That is only correct
+`.mpstate` file wholesale. It never re-reads and merges. That is only correct
 because exactly one process may own a destination at a time: the download path
-holds a `.mbclaim` advisory lock from `claim_destination` until
+holds a `.mpclaim` advisory lock from `claim_destination` until
 `release_destination`, and the upload path holds a `.uplock` lease for the
 whole transfer.
 
@@ -26,13 +26,13 @@ from pathlib import Path
 
 import pytest
 
-from kiwi_dl.core.state import (
+from megapull.core.state import (
     TransferState,
     load_state,
     save_state,
     state_path_for,
 )
-from kiwi_dl.utils.helpers import claim_destination, release_destination
+from megapull.utils.helpers import claim_destination, release_destination
 
 REPO_SRC = str(Path(__file__).resolve().parents[1] / "src")
 
@@ -85,7 +85,7 @@ def test_a_second_process_cannot_claim_a_held_destination(tmp_path):
         result = _run_in_subprocess(
             f"""
             from pathlib import Path
-            from kiwi_dl.utils.helpers import claim_destination
+            from megapull.utils.helpers import claim_destination
             print(claim_destination(Path({str(target)!r})))
             """
         )
@@ -104,15 +104,15 @@ def test_a_second_process_cannot_claim_a_held_destination(tmp_path):
 
 
 def test_the_two_processes_therefore_use_different_state_files(tmp_path):
-    """Different destinations mean different `.mbstate` paths - no sharing."""
+    """Different destinations mean different `.mpstate` paths - no sharing."""
     target = tmp_path / "movie.mkv"
     claimed = claim_destination(target)
     try:
         result = _run_in_subprocess(
             f"""
             from pathlib import Path
-            from kiwi_dl.utils.helpers import claim_destination
-            from kiwi_dl.core.state import state_path_for
+            from megapull.utils.helpers import claim_destination
+            from megapull.core.state import state_path_for
             print(state_path_for(claim_destination(Path({str(target)!r}))))
             """
         )

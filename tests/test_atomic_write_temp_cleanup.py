@@ -11,7 +11,7 @@ import os
 
 import pytest
 
-from kiwi_dl.config import ConfigStore
+from megapull.config import ConfigStore
 
 
 def _tmp_leftovers(directory):

@@ -9,8 +9,8 @@ from __future__ import annotations
 
 import pytest
 
-from kiwi_dl.ui import prompts
-from kiwi_dl.ui.theme import make_console
+from megapull.ui import prompts
+from megapull.ui.theme import make_console
 
 
 @pytest.fixture
@@ -51,7 +51,7 @@ def test_error_text_with_lone_bracket_does_not_raise(wide_console):
 
 
 def test_untrusted_table_cell_via_safe_table(wide_console):
-    from kiwi_dl.ui.theme import SafeTable
+    from megapull.ui.theme import SafeTable
 
     table = SafeTable(show_header=False)
     table.add_column("Field")
@@ -71,4 +71,4 @@ def test_untrusted_table_cell_via_safe_table(wide_console):
 def test_print_helper_prefix_still_renders(wide_console):
     out = _capture(prompts._console, prompts.print_success, "done")
     assert "✓" in out and "done" in out
-    assert "[kiwi.success]" not in out
+    assert "[megapull.success]" not in out

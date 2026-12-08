@@ -14,7 +14,7 @@ import os
 
 import pytest
 
-from kiwi_dl.core.crypto import b64_url_decode, b64_url_encode
+from megapull.core.crypto import b64_url_decode, b64_url_encode
 
 
 def _ref(data: str) -> bytes:

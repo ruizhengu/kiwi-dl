@@ -28,8 +28,8 @@ import json
 import pytest
 from click.testing import CliRunner
 
-from kiwi_dl.cli import cli
-from kiwi_dl.core.crypto import (
+from megapull.cli import cli
+from megapull.core.crypto import (
     a32_to_bytes,
     b64_url_encode,
     str_to_a32,
@@ -81,7 +81,7 @@ def listing(monkeypatch):
         calls.append(public_id)
         return {"f": list(TREE)}
 
-    monkeypatch.setattr("kiwi_dl.core.api.MegaAPIClient.get_public_folder_listing", fake)
+    monkeypatch.setattr("megapull.core.api.MegaAPIClient.get_public_folder_listing", fake)
     return calls
 
 
@@ -160,8 +160,8 @@ def test_a_reported_path_is_accepted_by_the_include_filter(listing):
     """
     from pathlib import Path
 
-    from kiwi_dl.core.folder_downloader import MegaFolderDownloader
-    from kiwi_dl.utils.selection import build_folder_file_filter
+    from megapull.core.folder_downloader import MegaFolderDownloader
+    from megapull.utils.selection import build_folder_file_filter
 
     files = _payload(_run(URL, "--json"))["files"]
     chosen = next(f for f in files if f["path"].endswith("09v2.mkv"))
@@ -202,7 +202,7 @@ def test_no_account_or_mfa_is_involved(listing):
     """`info` is the no-credentials command and must stay that way."""
     import inspect
 
-    from kiwi_dl.commands import info_cmd as module
+    from megapull.commands import info_cmd as module
 
     source = inspect.getsource(module)
     for forbidden in ("login_client", "AccountManager", "ask_mfa_code", "restore_session"):

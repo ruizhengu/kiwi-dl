@@ -12,8 +12,8 @@ import json
 import pytest
 from click.testing import CliRunner
 
-from kiwi_dl.cli import cli
-from kiwi_dl.config import ConfigCorruptionError, ConfigLockError, ConfigStore
+from megapull.cli import cli
+from megapull.config import ConfigCorruptionError, ConfigLockError, ConfigStore
 
 MALFORMED = b'{"max_workers": 8,,,\n'
 # A secret-looking value inside the corrupt file must never reach output.
@@ -118,7 +118,7 @@ def corrupt_env(tmp_path, monkeypatch):
     user = tmp_path / "User"
     (user / "Config").mkdir(parents=True)
     (user / "Config" / "config.json").write_bytes(MALFORMED)
-    monkeypatch.setenv("KIWI_DL_HOME", str(user))
+    monkeypatch.setenv("MEGAPULL_HOME", str(user))
     return user / "Config" / "config.json"
 
 
@@ -162,7 +162,7 @@ def test_cli_no_secret_from_corrupt_file_in_output(tmp_path, monkeypatch):
     user = tmp_path / "User"
     (user / "Config").mkdir(parents=True)
     (user / "Config" / "config.json").write_bytes(SECRET_IN_FILE)
-    monkeypatch.setenv("KIWI_DL_HOME", str(user))
+    monkeypatch.setenv("MEGAPULL_HOME", str(user))
     result = _runner().invoke(cli, ["config", "recover"])
     assert "s3cr3t" not in (result.output + (result.stderr or ""))
 
@@ -173,7 +173,7 @@ def test_cli_no_secret_from_corrupt_file_in_output(tmp_path, monkeypatch):
 
 
 def _lock_stuck(monkeypatch):
-    from kiwi_dl.utils import filelock
+    from megapull.utils import filelock
 
     def _boom(self, timeout=None):
         raise filelock.FileLockError("Could not lock the config file within 0s.")
@@ -187,7 +187,7 @@ def valid_env(tmp_path, monkeypatch):
     (user / "Config").mkdir(parents=True)
     path = user / "Config" / "config.json"
     path.write_text(json.dumps({"max_workers": 7}), encoding="utf-8")
-    monkeypatch.setenv("KIWI_DL_HOME", str(user))
+    monkeypatch.setenv("MEGAPULL_HOME", str(user))
     return path
 
 

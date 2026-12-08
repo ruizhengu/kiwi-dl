@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from kiwi_dl.config import (
+from megapull.config import (
     ConfigStore,
     config_file,
     data_dir,
@@ -15,11 +15,11 @@ from kiwi_dl.config import (
 
 @pytest.fixture()
 def no_home_override(monkeypatch, tmp_path):
-    """Undo the suite-wide KIWI_DL_HOME so the platform rules apply, with a
+    """Undo the suite-wide MEGAPULL_HOME so the platform rules apply, with a
     throwaway home directory and no XDG variables. `USERPROFILE` too, because
     `Path.home()` reads it first on Windows."""
-    monkeypatch.delenv("KIWI_DL_HOME", raising=False)
-    monkeypatch.delenv("KIWI_DL_LOG_DIR", raising=False)
+    monkeypatch.delenv("MEGAPULL_HOME", raising=False)
+    monkeypatch.delenv("MEGAPULL_LOG_DIR", raising=False)
     for variable in ("XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_STATE_HOME"):
         monkeypatch.delenv(variable, raising=False)
     home = tmp_path / "home"
@@ -31,19 +31,19 @@ def no_home_override(monkeypatch, tmp_path):
 
 def test_macos_keeps_state_in_library(monkeypatch, no_home_override):
     monkeypatch.setattr(sys, "platform", "darwin")
-    support = no_home_override / "Library" / "Application Support" / "kiwi-dl"
+    support = no_home_override / "Library" / "Application Support" / "megapull"
 
     assert config_file() == support / "config.json"
     assert data_dir() == support
-    assert log_dir() == no_home_override / "Library" / "Logs" / "kiwi-dl"
+    assert log_dir() == no_home_override / "Library" / "Logs" / "megapull"
 
 
 def test_linux_follows_the_xdg_defaults(monkeypatch, no_home_override):
     monkeypatch.setattr(sys, "platform", "linux")
 
-    assert config_file() == no_home_override / ".config" / "kiwi-dl" / "config.json"
-    assert data_dir() == no_home_override / ".local" / "share" / "kiwi-dl"
-    assert log_dir() == no_home_override / ".local" / "state" / "kiwi-dl" / "logs"
+    assert config_file() == no_home_override / ".config" / "megapull" / "config.json"
+    assert data_dir() == no_home_override / ".local" / "share" / "megapull"
+    assert log_dir() == no_home_override / ".local" / "state" / "megapull" / "logs"
 
 
 def test_linux_honours_xdg_variables_but_not_relative_ones(monkeypatch, no_home_override, tmp_path):
@@ -51,8 +51,8 @@ def test_linux_honours_xdg_variables_but_not_relative_ones(monkeypatch, no_home_
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "cfg"))
     monkeypatch.setenv("XDG_DATA_HOME", "relative/data")  # the spec says: ignore
 
-    assert config_file() == tmp_path / "cfg" / "kiwi-dl" / "config.json"
-    assert data_dir() == no_home_override / ".local" / "share" / "kiwi-dl"
+    assert config_file() == tmp_path / "cfg" / "megapull" / "config.json"
+    assert data_dir() == no_home_override / ".local" / "share" / "megapull"
 
 
 def test_windows_keeps_state_in_appdata(monkeypatch, no_home_override):
@@ -62,9 +62,9 @@ def test_windows_keeps_state_in_appdata(monkeypatch, no_home_override):
     monkeypatch.setenv("APPDATA", str(appdata))
     monkeypatch.setenv("LOCALAPPDATA", str(localappdata))
 
-    assert config_file() == appdata / "kiwi-dl" / "config.json"
-    assert data_dir() == appdata / "kiwi-dl"
-    assert log_dir() == localappdata / "kiwi-dl" / "logs"
+    assert config_file() == appdata / "megapull" / "config.json"
+    assert data_dir() == appdata / "megapull"
+    assert log_dir() == localappdata / "megapull" / "logs"
 
 
 def test_windows_appdata_falls_back_to_the_home_convention(monkeypatch, no_home_override):
@@ -72,14 +72,14 @@ def test_windows_appdata_falls_back_to_the_home_convention(monkeypatch, no_home_
     monkeypatch.delenv("APPDATA", raising=False)
     monkeypatch.delenv("LOCALAPPDATA", raising=False)
 
-    assert config_file() == no_home_override / "AppData" / "Roaming" / "kiwi-dl" / "config.json"
-    assert log_dir() == no_home_override / "AppData" / "Local" / "kiwi-dl" / "logs"
+    assert config_file() == no_home_override / "AppData" / "Roaming" / "megapull" / "config.json"
+    assert log_dir() == no_home_override / "AppData" / "Local" / "megapull" / "logs"
 
 
-def test_kiwi_dl_home_keeps_everything_in_one_place(monkeypatch, tmp_path: Path):
+def test_megapull_home_keeps_everything_in_one_place(monkeypatch, tmp_path: Path):
     home = tmp_path / "portable"
-    monkeypatch.setenv("KIWI_DL_HOME", str(home))
-    monkeypatch.delenv("KIWI_DL_LOG_DIR", raising=False)
+    monkeypatch.setenv("MEGAPULL_HOME", str(home))
+    monkeypatch.delenv("MEGAPULL_LOG_DIR", raising=False)
 
     assert user_dir() == home
     assert config_file() == home / "Config" / "config.json"
@@ -92,7 +92,7 @@ def test_nothing_is_written_to_the_directory_it_runs_from(monkeypatch, no_home_o
     folder it ran in grew a `User/` (config, proxies, logs) and an `Output/`."""
     from click.testing import CliRunner
 
-    from kiwi_dl.cli import cli
+    from megapull.cli import cli
 
     monkeypatch.setattr(sys, "platform", "darwin")
     workdir = tmp_path / "somewhere"
@@ -104,7 +104,7 @@ def test_nothing_is_written_to_the_directory_it_runs_from(monkeypatch, no_home_o
     assert runner.invoke(cli, ["proxy", "add", "http://proxy.invalid:8080"]).exit_code == 0
 
     assert list(workdir.iterdir()) == []
-    support = no_home_override / "Library" / "Application Support" / "kiwi-dl"
+    support = no_home_override / "Library" / "Application Support" / "megapull"
     assert (support / "config.json").is_file()
     assert (support / "proxies.json").is_file()
 
@@ -112,8 +112,8 @@ def test_nothing_is_written_to_the_directory_it_runs_from(monkeypatch, no_home_o
 def test_downloads_default_to_the_current_directory(monkeypatch, tmp_path: Path):
     from click.testing import CliRunner
 
-    from kiwi_dl.cli import cli
-    from kiwi_dl.core.downloader import DownloadResult, MegaDownloader
+    from megapull.cli import cli
+    from megapull.core.downloader import DownloadResult, MegaDownloader
 
     seen: list[Path] = []
 

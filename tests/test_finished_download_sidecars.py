@@ -1,7 +1,7 @@
 """A finished download leaves only its file; an unfinished one keeps its sidecars.
 
 Seen live (2026-11-04): after a single-file and a folder download completed
-with the MAC verified, `NAME.mbclaim` and `NAME.mbstate.lock` (both empty)
+with the MAC verified, `NAME.mpclaim` and `NAME.mpstate.lock` (both empty)
 stayed beside every file. Both were kept on purpose, because unlinking a lock
 file after `release()` lets two processes own one name: one locks the orphaned
 inode, another creates and locks a fresh file.
@@ -10,7 +10,7 @@ They are now deleted once the download has finished, while still locked, and
 `FileLock.acquire` only trusts a lock whose path still names the file it
 locked. The race tests below drive that interleaving step by step.
 
-Review of PR #10 added two rules: only a lock file kiwi-dl created (stamped
+Review of PR #10 added two rules: only a lock file megapull created (stamped
 with `LOCK_FILE_MARKER`) is ever deleted, since a real file can carry a
 sidecar's name; and retrying after a moved name respects the timeout.
 """
@@ -26,14 +26,14 @@ from pathlib import Path
 
 import pytest
 
-from kiwi_dl.core.api import MegaAPIClient
-from kiwi_dl.core.downloader import MegaDownloader
-from kiwi_dl.core.errors import IntegrityError, TransferQuotaError
-from kiwi_dl.core.folder_downloader import MegaFolderDownloader
-from kiwi_dl.core.state import TransferState, clear_state, load_state, save_state
-from kiwi_dl.utils import filelock as filelock_module
-from kiwi_dl.utils.filelock import LOCK_FILE_MARKER, FileLock, FileLockError
-from kiwi_dl.utils.helpers import CLAIM_SUFFIX, claim_destination, release_destination
+from megapull.core.api import MegaAPIClient
+from megapull.core.downloader import MegaDownloader
+from megapull.core.errors import IntegrityError, TransferQuotaError
+from megapull.core.folder_downloader import MegaFolderDownloader
+from megapull.core.state import TransferState, clear_state, load_state, save_state
+from megapull.utils import filelock as filelock_module
+from megapull.utils.filelock import LOCK_FILE_MARKER, FileLock, FileLockError
+from megapull.utils.helpers import CLAIM_SUFFIX, claim_destination, release_destination
 from tests.fake_mega import FakeCdn
 
 KiB = 1024
@@ -95,7 +95,7 @@ def test_a_stopped_download_keeps_its_sidecars_until_the_resume_finishes(cdn, tm
     with pytest.raises(TransferQuotaError):
         cdn.download_with(MegaDownloader(api=None, max_workers=1), destination)
 
-    assert _tree(tmp_path) == ["f.bin", "f.bin.mbclaim", "f.bin.mbstate", "f.bin.mbstate.lock"]
+    assert _tree(tmp_path) == ["f.bin", "f.bin.mpclaim", "f.bin.mpstate", "f.bin.mpstate.lock"]
     assert sorted(load_state(destination).completed_chunks) == [0, 1]
 
     del cdn.quota["direct"]
@@ -112,16 +112,16 @@ def test_a_download_that_fails_its_mac_check_is_not_finished(cdn, tmp_path, monk
     with pytest.raises(IntegrityError):
         cdn.download_with(MegaDownloader(api=None, max_workers=2), destination)
 
-    assert "f.bin.mbclaim" in _tree(tmp_path)
-    assert "f.bin.mbstate.lock" in _tree(tmp_path)
+    assert "f.bin.mpclaim" in _tree(tmp_path)
+    assert "f.bin.mpstate.lock" in _tree(tmp_path)
 
 
-@pytest.mark.parametrize("sidecar", ["movie.mkv.mbclaim", "movie.mkv.mbstate.lock"])
+@pytest.mark.parametrize("sidecar", ["movie.mkv.mpclaim", "movie.mkv.mpstate.lock"])
 @pytest.mark.parametrize("content", [b"someone's data", b""])
 def test_a_finished_download_keeps_a_real_file_named_like_its_sidecar(
     cdn, tmp_path, sidecar, content
 ):
-    """A folder share can hold both `movie.mkv` and `movie.mkv.mbclaim`. The
+    """A folder share can hold both `movie.mkv` and `movie.mkv.mpclaim`. The
     lock uses such a file as it is, and finishing must not delete it - even
     with `overwrite` off, which is the default here."""
     real = tmp_path / sidecar
@@ -296,7 +296,7 @@ def _claim_and_finish_repeatedly(args):
     import time
     from pathlib import Path
 
-    from kiwi_dl.utils.helpers import claim_destination, release_destination
+    from megapull.utils.helpers import claim_destination, release_destination
 
     # Start together, or a spawned worker can finish before the next exists.
     Path(ready_dir, f"{os.getpid()}.ready").write_text("1", encoding="utf-8")
@@ -339,7 +339,7 @@ def test_processes_finishing_and_claiming_one_name_never_share_it(tmp_path):
     # its stamp; unstamped, it is kept rather than deleted. Any such leftover
     # is stamped by now, and the next finished claim of that name removes it.
     for sidecar in out.glob("*" + CLAIM_SUFFIX):
-        assert sidecar.read_bytes() == LOCK_FILE_MARKER, f"{sidecar.name} is not a kiwi-dl lock"
+        assert sidecar.read_bytes() == LOCK_FILE_MARKER, f"{sidecar.name} is not a megapull lock"
         claimed = claim_destination(out / sidecar.name.removesuffix(CLAIM_SUFFIX))
         release_destination(claimed, remove_claim=True)
     assert not list(out.glob("*" + CLAIM_SUFFIX)), "a finished claim left its sidecar"

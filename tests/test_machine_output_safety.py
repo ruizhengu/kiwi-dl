@@ -8,9 +8,9 @@ import threading
 
 import pytest
 
-from kiwi_dl.core.errors import QuotaError, TransferError
-from kiwi_dl.ui.machine_output import MachineOutput, error_code_for
-from kiwi_dl.utils.redaction import redact_text, sanitize
+from megapull.core.errors import QuotaError, TransferError
+from megapull.ui.machine_output import MachineOutput, error_code_for
+from megapull.utils.redaction import redact_text, sanitize
 
 
 def _capture(monkeypatch) -> tuple[MachineOutput, io.StringIO]:

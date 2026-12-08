@@ -7,7 +7,7 @@ as a callable, so both run anywhere; the real `getwch` is only wired up in
 
 from __future__ import annotations
 
-from kiwi_dl.ui.menu import (
+from megapull.ui.menu import (
     DOWN,
     END,
     ENTER,

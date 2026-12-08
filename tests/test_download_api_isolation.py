@@ -13,11 +13,11 @@ from types import SimpleNamespace
 import pytest
 from click.testing import CliRunner
 
-from kiwi_dl.cli import cli
-from kiwi_dl.core.api import MegaAPIClient
-from kiwi_dl.core.downloader import DownloadResult, MegaDownloader
-from kiwi_dl.core.errors import TransferError
-from kiwi_dl.core.folder_downloader import MegaFolderDownloader
+from megapull.cli import cli
+from megapull.core.api import MegaAPIClient
+from megapull.core.downloader import DownloadResult, MegaDownloader
+from megapull.core.errors import TransferError
+from megapull.core.folder_downloader import MegaFolderDownloader
 
 FILE_URL = "https://mega.nz/file/abc123#xyz"
 FILE_URL_2 = "https://mega.nz/file/def456#uvw"
@@ -25,8 +25,8 @@ FILE_URL_2 = "https://mega.nz/file/def456#uvw"
 
 @pytest.fixture()
 def cli_env(tmp_path, monkeypatch):
-    monkeypatch.setenv("KIWI_DL_HOME", str(tmp_path / "user"))
-    monkeypatch.setenv("KIWI_DL_LOG_DIR", str(tmp_path / "logs"))
+    monkeypatch.setenv("MEGAPULL_HOME", str(tmp_path / "user"))
+    monkeypatch.setenv("MEGAPULL_LOG_DIR", str(tmp_path / "logs"))
     return tmp_path
 
 

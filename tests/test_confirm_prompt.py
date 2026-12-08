@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import pytest
 
-from kiwi_dl.ui import prompts
+from megapull.ui import prompts
 
 
 def _answers(monkeypatch, *lines):
@@ -103,7 +103,7 @@ def test_every_destructive_confirm_reports_a_decline():
     """
     import inspect
 
-    from kiwi_dl.commands import proxy_cmd
+    from megapull.commands import proxy_cmd
 
     for module in (proxy_cmd,):
         source = inspect.getsource(module)

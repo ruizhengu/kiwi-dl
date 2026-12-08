@@ -6,7 +6,7 @@ import json
 
 import pytest
 
-from kiwi_dl.config import (
+from megapull.config import (
     Config,
     ConfigStore,
     validate_config,
@@ -97,7 +97,7 @@ def test_validate_config_value_unknown_key_is_noop():
 
 def test_optional_string_fields_reject_wrong_types_on_set(tmp_path):
     """MF8: None-default fields still have an expected type."""
-    import kiwi_dl.config as config_module
+    import megapull.config as config_module
 
     for key in ("smart_proxy_url", "run_command", "all_finished_command"):
         config_module.validate_config_value(key, None)  # valid
@@ -139,7 +139,7 @@ def test_boolean_not_accepted_for_numeric_fields(tmp_path):
 
 def test_unknown_keys_warn_once_per_process(tmp_path, caplog, monkeypatch):
     """MF10: repeated loads must not repeat the warning."""
-    import kiwi_dl.config as config_module
+    import megapull.config as config_module
 
     monkeypatch.setattr(config_module, "_warned_config_keys", set())
     path = tmp_path / "config.json"
@@ -178,8 +178,8 @@ def test_an_empty_user_agent_is_derived_from_the_version(tmp_path):
     cfg = ConfigStore(tmp_path / "config.json").load()
     assert cfg.user_agent == ""  # empty means "derive from package version"
 
-    from kiwi_dl import __version__
-    from kiwi_dl.core.api import MegaAPIClient
+    from megapull import __version__
+    from megapull.core.api import MegaAPIClient
 
     api = MegaAPIClient(user_agent=cfg.user_agent or None)
-    assert api.user_agent == f"kiwi-dl/{__version__}"
+    assert api.user_agent == f"megapull/{__version__}"

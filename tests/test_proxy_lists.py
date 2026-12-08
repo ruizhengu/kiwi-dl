@@ -3,7 +3,7 @@
 MegaBasterd's SmartProxy runs on free public lists (its developer points users
 at TheSpeedX/PROXY-List): bare `ip:port` lines, one list per proxy kind, most
 entries dead at any moment, refreshed every hour and 30 s after the pool runs
-dry. kiwi-dl does the same with lists the user adds and bundles none.
+dry. megapull does the same with lists the user adds and bundles none.
 
 A list is untrusted third-party input, so the parser is strict and capped, and
 an entry naming a non-public address is dropped. Fetches go to a real HTTP
@@ -19,10 +19,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import pytest
 from click.testing import CliRunner
 
-from kiwi_dl.config import Config
-from kiwi_dl.core.bounded_read import PayloadTooLargeError
-from kiwi_dl.proxy import lists as lists_module
-from kiwi_dl.proxy.lists import (
+from megapull.config import Config
+from megapull.core.bounded_read import PayloadTooLargeError
+from megapull.proxy import lists as lists_module
+from megapull.proxy.lists import (
     DRY_RETRY_SECONDS,
     MAX_LIST_ENTRIES,
     REFRESH_SECONDS,
@@ -33,14 +33,14 @@ from kiwi_dl.proxy.lists import (
     parse_proxy_list,
     validate_list,
 )
-from kiwi_dl.proxy.quota_router import ChunkRouter, SmartProxyPolicy
-from kiwi_dl.proxy.runtime import (
+from megapull.proxy.quota_router import ChunkRouter, SmartProxyPolicy
+from megapull.proxy.runtime import (
     ProxyPoolCorruptionError,
     _load_persisted_pool,
     effective_pool,
     pool_payload,
 )
-from kiwi_dl.proxy.smart_proxy import SmartProxyPool
+from megapull.proxy.smart_proxy import SmartProxyPool
 
 LIST = "https://lists.invalid/socks5.txt"
 
@@ -338,7 +338,7 @@ def test_the_router_asks_for_a_refresh_and_reports_a_dry_pool(monkeypatch):
 
 @pytest.fixture()
 def data_dir(tmp_path, monkeypatch):
-    monkeypatch.setattr("kiwi_dl.proxy.runtime.data_dir", lambda: tmp_path)
+    monkeypatch.setattr("megapull.proxy.runtime.data_dir", lambda: tmp_path)
     return tmp_path
 
 
@@ -423,7 +423,7 @@ def _init_with_fetch(fetch):
 
 
 def _cli(*args):
-    from kiwi_dl.commands.proxy_cmd import proxy_cmd
+    from megapull.commands.proxy_cmd import proxy_cmd
 
     return CliRunner().invoke(proxy_cmd, list(args), obj={"config": Config()})
 
