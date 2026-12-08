@@ -39,7 +39,8 @@ class _ProbeLive:
         pass
 
     def stop(self) -> None:
-        pass
+        # Mirror rich.live.Live.stop(), which performs the final refresh().
+        self.refresh()
 
     def refresh(self) -> None:
         view = self.renderable
@@ -136,3 +137,49 @@ class TestResumeSpeed:
     def test_no_duplicate_overall_meter(self, probe_view):
         view, _ = probe_view
         assert not hasattr(view, "_overall_meter")
+
+
+class TestFinalRedrawAndWrapping:
+    def test_close_renders_final_frame_once(self, monkeypatch):
+        from megapull.ui.transfer_progress import TransferProgress
+
+        events: list[str] = []
+
+        class _CountingLive:
+            def __init__(self, renderable, **kwargs):
+                self.renderable = renderable
+
+            def start(self) -> None:
+                events.append("start")
+
+            def refresh(self) -> None:
+                events.append("refresh")
+
+            def stop(self) -> None:
+                events.append("stop")
+
+        monkeypatch.setattr(progress_module, "Live", _CountingLive)
+        tp = TransferProgress(title="", quiet=False)
+        key = tp.add_item("movie.mp4", 1000)
+        tp.update_item(key, 1000, 1000)
+        tp.finish_item(key, "complete")
+        events.clear()
+
+        tp.close(success=True)
+
+        # TransferProgress.close() stages the final state without forcing an
+        # extra pre-stop refresh, and view.close() delegates the single final
+        # paint to Live.stop().
+        assert events == ["stop"]
+
+    def test_render_lines_do_not_wrap_on_narrow_console(self, probe_view):
+        from rich.console import Console
+
+        view, _ = probe_view
+        _update(view, _row(completed=500_000_000, total=1_000_000_000, status="active"))
+        narrow = Console(width=50, force_terminal=False)
+        group = view._render()
+        rendered_lines = narrow.render_lines(group, narrow.options, pad=False)
+        # Each logical line in the Group must occupy exactly one terminal row
+        # so Rich Live's CURSOR_UP height never drifts and duplicates Overall.
+        assert len(rendered_lines) == len(group.renderables)

@@ -192,6 +192,7 @@ class TransferProgress:
             failed_items=failed_items,
             status="Complete" if effective_success else "Failed",
             force=True,
+            refresh=False,
         )
         view.close(success=effective_success)
 
