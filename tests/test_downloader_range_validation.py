@@ -14,17 +14,17 @@ from __future__ import annotations
 
 import pytest
 
-from kiwi_dl.core.download_transport import (
+from megapull.core.download_transport import (
     RangeNotHonoredError,
     validate_range_response,
 )
-from kiwi_dl.core.errors import TransferError
+from megapull.core.errors import TransferError
 
 
 @pytest.fixture(autouse=True)
 def _no_retry_backoff(monkeypatch):
     """Exercise the validation, not wall-clock backoff."""
-    from kiwi_dl.core import downloader as dl
+    from megapull.core import downloader as dl
 
     monkeypatch.setattr(dl, "_chunk_retry_delay", lambda attempt: 0.0)
 
@@ -54,13 +54,13 @@ class _Resp:
 
 def _chunk_request(monkeypatch, response, offset=1024, size=1024):
     """Drive the real `_download_chunk` against one crafted response."""
-    from kiwi_dl.core.chunks import Chunk
-    from kiwi_dl.core.downloader import MegaDownloader
-    from kiwi_dl.core.state import TransferState
+    from megapull.core.chunks import Chunk
+    from megapull.core.downloader import MegaDownloader
+    from megapull.core.state import TransferState
 
     downloader = MegaDownloader(api=None, verify_integrity=False, max_workers=1)
     downloader._cdn_url = "https://cdn.invalid/file"
-    monkeypatch.setattr("kiwi_dl.core.downloader.requests.get", lambda *a, **kw: response)
+    monkeypatch.setattr("megapull.core.downloader.requests.get", lambda *a, **kw: response)
     state = TransferState(
         transfer_type="download",
         source="https://mega.nz/file/ID#<key>",
@@ -161,7 +161,7 @@ def test_downloader_rejects_a_206_without_content_range(monkeypatch):
 
 def test_the_rejection_is_not_a_retryable_cdn_expiry(monkeypatch):
     """A protocol violation must not be retried against the same server."""
-    from kiwi_dl.core.downloader import CdnUrlExpired
+    from megapull.core.downloader import CdnUrlExpired
 
     response = _Resp(200, {"Content-Length": str(TOTAL)}, b"\x00" * 4096)
     downloader, chunk, state = _chunk_request(monkeypatch, response)

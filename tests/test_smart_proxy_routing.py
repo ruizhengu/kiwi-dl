@@ -25,21 +25,21 @@ import threading
 import pytest
 from click.testing import CliRunner
 
-from kiwi_dl.cli import cli
-from kiwi_dl.config import Config, validate_config_value
-from kiwi_dl.core import downloader as dl_mod
-from kiwi_dl.core.downloader import MegaDownloader
-from kiwi_dl.core.errors import TransferCancelled, TransferError, TransferQuotaError
-from kiwi_dl.core.folder_downloader import FolderNode, MegaFolderDownloader
-from kiwi_dl.core.state import load_state
-from kiwi_dl.proxy.quota_router import (
+from megapull.cli import cli
+from megapull.config import Config, validate_config_value
+from megapull.core import downloader as dl_mod
+from megapull.core.downloader import MegaDownloader
+from megapull.core.errors import TransferCancelled, TransferError, TransferQuotaError
+from megapull.core.folder_downloader import FolderNode, MegaFolderDownloader
+from megapull.core.state import load_state
+from megapull.proxy.quota_router import (
     ROUTE_CHECK_SECONDS,
     WAIT_NOTICE_SECONDS,
     ChunkRouter,
     Route,
     SmartProxyPolicy,
 )
-from kiwi_dl.proxy.smart_proxy import ProxyRequiredError, SmartProxyPool
+from megapull.proxy.smart_proxy import ProxyRequiredError, SmartProxyPool
 from tests.fake_mega import FakeCdn
 
 KiB = 1024
@@ -74,7 +74,7 @@ def steady_route(monkeypatch):
 def first_pick(monkeypatch):
     """Make the pool pick the first available entry, so a test knows who goes first."""
     monkeypatch.setattr(
-        "kiwi_dl.proxy.smart_proxy.random.choices", lambda pop, weights, k: [pop[0]]
+        "megapull.proxy.smart_proxy.random.choices", lambda pop, weights, k: [pop[0]]
     )
 
 
@@ -387,11 +387,11 @@ def test_when_every_proxy_fails_the_direct_fallback_ends_it(cdn, tmp_path):
 
 def test_blocks_are_waited_out_from_the_budget_and_then_stop(cdn, tmp_path, monkeypatch, caplog):
     clock = Clock()
-    monkeypatch.setattr("kiwi_dl.core.downloader.time.sleep", clock.advance)
+    monkeypatch.setattr("megapull.core.downloader.time.sleep", clock.advance)
     cdn.quota["direct"] = 0
 
     with (
-        caplog.at_level(logging.WARNING, logger="kiwi_dl"),
+        caplog.at_level(logging.WARNING, logger="megapull"),
         pytest.raises(TransferQuotaError, match="quota budget of 2m 30s is spent"),
     ):
         _download(cdn, tmp_path, SmartProxyPolicy(None, budget_seconds=150, clock=clock))
@@ -426,10 +426,10 @@ def test_with_no_limit_a_block_is_waited_out_until_the_quota_returns(
         if clock.now >= 1000 + 20 * 60:
             cdn.quota.pop("direct", None)
 
-    monkeypatch.setattr("kiwi_dl.core.downloader.time.sleep", sleep)
+    monkeypatch.setattr("megapull.core.downloader.time.sleep", sleep)
     cdn.quota["direct"] = 0
 
-    with caplog.at_level(logging.WARNING, logger="kiwi_dl"):
+    with caplog.at_level(logging.WARNING, logger="megapull"):
         _download(cdn, tmp_path, SmartProxyPolicy(None, budget_seconds=None, clock=clock))
 
     # A direct retry each minute for 20 minutes, then the rest of the file.
@@ -466,7 +466,7 @@ def test_stopping_during_the_wait_cancels_and_keeps_the_resume_state(cdn, tmp_pa
         if clock.now >= 1000 + 5 * 60:
             dl.stop()  # what Ctrl-C does
 
-    monkeypatch.setattr("kiwi_dl.core.downloader.time.sleep", sleep)
+    monkeypatch.setattr("megapull.core.downloader.time.sleep", sleep)
 
     with pytest.raises(TransferCancelled):
         cdn.download_with(dl, destination)
@@ -480,7 +480,7 @@ def test_a_quota_that_comes_back_during_the_wait_resumes_the_download(cdn, tmp_p
         clock.advance(seconds)
         cdn.quota.pop("direct", None)
 
-    monkeypatch.setattr("kiwi_dl.core.downloader.time.sleep", sleep_and_reset)
+    monkeypatch.setattr("megapull.core.downloader.time.sleep", sleep_and_reset)
     cdn.quota["direct"] = 0
 
     _download(cdn, tmp_path, SmartProxyPolicy(None, budget_seconds=3600, clock=clock))
@@ -501,8 +501,8 @@ def test_the_budget_is_wall_clock_not_per_worker():
 
 @pytest.fixture()
 def cli_env(tmp_path, monkeypatch):
-    monkeypatch.setenv("KIWI_DL_HOME", str(tmp_path / "user"))
-    monkeypatch.setenv("KIWI_DL_LOG_DIR", str(tmp_path / "logs"))
+    monkeypatch.setenv("MEGAPULL_HOME", str(tmp_path / "user"))
+    monkeypatch.setenv("MEGAPULL_LOG_DIR", str(tmp_path / "logs"))
     return tmp_path
 
 
@@ -551,10 +551,10 @@ def test_any_other_failure_in_the_batch_still_exits_1(cli_env, monkeypatch):
 
 @pytest.mark.parametrize("strict", [False, True])
 def test_api_calls_use_the_pool_only_in_strict_mode(cli_env, monkeypatch, strict):
-    import kiwi_dl.commands.download_cmd as download_cmd
+    import megapull.commands.download_cmd as download_cmd
 
     pool = SmartProxyPool([A])
-    monkeypatch.setattr("kiwi_dl.proxy.runtime.effective_pool_for_cmd", lambda c, p: pool)
+    monkeypatch.setattr("megapull.proxy.runtime.effective_pool_for_cmd", lambda c, p: pool)
     seen: list = []
     real_api_for = download_cmd.api_for
 

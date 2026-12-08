@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import kiwi_dl.utils.hooks as hooks_module
-from kiwi_dl.utils.hooks import parse_hook_command, run_post_transfer_command
+import megapull.utils.hooks as hooks_module
+from megapull.utils.hooks import parse_hook_command, run_post_transfer_command
 
 
 def test_parse_hook_command_uses_posix_rules():
@@ -29,7 +29,7 @@ def test_transferred_path_is_exactly_one_argv_item(monkeypatch):
 
 def test_hook_arguments_are_not_logged(monkeypatch, caplog):
     monkeypatch.setattr(hooks_module.subprocess, "Popen", lambda argv, **kw: None)
-    with caplog.at_level("INFO", logger="kiwi_dl.utils.hooks"):
+    with caplog.at_level("INFO", logger="megapull.utils.hooks"):
         run_post_transfer_command("tool --token SUPERSECRET", Path("f.bin"))
     joined = " ".join(r.getMessage() for r in caplog.records)
     assert "SUPERSECRET" not in joined

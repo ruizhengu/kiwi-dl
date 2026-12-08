@@ -22,9 +22,9 @@ import click
 import pytest
 import requests
 
-from kiwi_dl.core.downloader import MegaDownloader
-from kiwi_dl.core.errors import TransferCancelled
-from kiwi_dl.core.state import load_state
+from megapull.core.downloader import MegaDownloader
+from megapull.core.errors import TransferCancelled
+from megapull.core.state import load_state
 from tests.fake_mega import FakeCdn
 
 # os.kill(pid, SIGINT) is TerminateProcess on Windows, not an interrupt. The
@@ -160,7 +160,7 @@ def test_stop_all_stops_every_download_in_the_process(tmp_path, monkeypatch):
 def test_ctrl_c_exits_130_after_stopping_the_downloads(monkeypatch):
     """Click turns KeyboardInterrupt into "Aborted!" and exit 1 on its own;
     the documented code for Ctrl-C is 130."""
-    from kiwi_dl import cli as cli_module
+    from megapull import cli as cli_module
 
     stopped: list[bool] = []
     monkeypatch.setattr(MegaDownloader, "stop_all", classmethod(lambda cls: stopped.append(True)))
@@ -180,7 +180,7 @@ def test_ctrl_c_exits_130_after_stopping_the_downloads(monkeypatch):
 
 
 def test_a_plain_failure_still_exits_1(monkeypatch):
-    from kiwi_dl import cli as cli_module
+    from megapull import cli as cli_module
 
     @click.command()
     def failing():

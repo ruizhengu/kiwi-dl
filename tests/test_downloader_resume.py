@@ -2,10 +2,10 @@ from pathlib import Path
 
 import pytest
 
-from kiwi_dl.core.chunks import iter_chunks
-from kiwi_dl.core.downloader import MegaDownloader
-from kiwi_dl.core.errors import IntegrityError
-from kiwi_dl.core.state import TransferState, save_state, state_path_for
+from megapull.core.chunks import iter_chunks
+from megapull.core.downloader import MegaDownloader
+from megapull.core.errors import IntegrityError
+from megapull.core.state import TransferState, save_state, state_path_for
 
 
 def test_integrity_fails_closed_when_the_file_cannot_be_read(tmp_path: Path):

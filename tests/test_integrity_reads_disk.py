@@ -20,8 +20,8 @@ import os
 
 import pytest
 
-from kiwi_dl.core.chunks import chunk_mac, combine_chunk_macs, condense_mac, iter_chunks
-from kiwi_dl.core.download_verify import _verify_file_on_disk
+from megapull.core.chunks import chunk_mac, combine_chunk_macs, condense_mac, iter_chunks
+from megapull.core.download_verify import _verify_file_on_disk
 
 AES_KEY = bytes(range(16))
 NONCE = bytes(range(8))
@@ -95,8 +95,8 @@ def test_the_zero_byte_file_verifies(tmp_path):
 def _run_download_writing(monkeypatch, tmp_path, plaintext, *, corrupt):
     """Drive a real `_run_download` whose chunk fetch writes `plaintext` to the
     preallocated destination (optionally corrupting one byte), verify on."""
-    from kiwi_dl.core.downloader import MegaDownloader
-    from kiwi_dl.core.errors import IntegrityError
+    from megapull.core.downloader import MegaDownloader
+    from megapull.core.errors import IntegrityError
 
     dest = tmp_path / "movie.bin"
     downloader = MegaDownloader(api=None, verify_integrity=True, max_workers=1, auto_resume=False)

@@ -7,7 +7,7 @@ without any network I/O.
 
 from pathlib import Path
 
-from kiwi_dl.core.downloader import MegaDownloader
+from megapull.core.downloader import MegaDownloader
 
 
 def _run_empty(dl: MegaDownloader, dest: Path):

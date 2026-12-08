@@ -16,8 +16,8 @@ import time
 
 import pytest
 
-import kiwi_dl.core.hashcash as hashcash
-from kiwi_dl.core.hashcash import (
+import megapull.core.hashcash as hashcash
+from megapull.core.hashcash import (
     MAX_EASINESS,
     TOKEN_BYTES,
     HashcashChallenge,
@@ -85,8 +85,6 @@ def test_valid_challenge_still_parses() -> None:
 
 def test_keyboard_interrupt_stops_workers(monkeypatch) -> None:
     """Ctrl-C in the poll loop must signal the workers, not leave them spinning."""
-    monkeypatch.setenv("KIWI_DL_HASHCASH_NATIVE", "0")
-
     running = threading.Event()
 
     def never_matches(nonce_bytes, token_repeated, threshold):

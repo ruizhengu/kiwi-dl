@@ -1,6 +1,6 @@
 """Tests for low-level MEGA API request construction."""
 
-from kiwi_dl.core.api import DEFAULT_APP_KEY, MegaAPIClient
+from megapull.core.api import DEFAULT_APP_KEY, MegaAPIClient
 
 
 def test_api_url_includes_default_app_key():

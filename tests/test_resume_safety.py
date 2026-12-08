@@ -7,9 +7,9 @@ combined with stale chunk/MAC data.
 
 from pathlib import Path
 
-from kiwi_dl.core.chunks import iter_chunks
-from kiwi_dl.core.downloader import MegaDownloader
-from kiwi_dl.core.state import TransferState
+from megapull.core.chunks import iter_chunks
+from megapull.core.downloader import MegaDownloader
+from megapull.core.state import TransferState
 
 
 def _state(dest: Path, **over) -> TransferState:

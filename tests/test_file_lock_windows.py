@@ -13,7 +13,7 @@ import time
 
 import pytest
 
-from kiwi_dl.utils.filelock import LOCK_FILE_MARKER, FileLock, FileLockError
+from megapull.utils.filelock import LOCK_FILE_MARKER, FileLock, FileLockError
 
 pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="msvcrt backend")
 
@@ -41,12 +41,12 @@ def test_release_removes_a_stamped_lock_file(tmp_path):
 
 def test_release_keeps_a_foreign_file(tmp_path):
     lock_path = tmp_path / "sidecar"
-    lock_path.write_bytes(b"not a kiwi-dl lock")
+    lock_path.write_bytes(b"not a megapull lock")
     lock = FileLock(lock_path)
     lock.acquire(timeout=5)
     lock.release(remove=True)
     assert lock_path.exists()
-    assert lock_path.read_bytes() == b"not a kiwi-dl lock"
+    assert lock_path.read_bytes() == b"not a megapull lock"
 
 
 def test_a_timeout_raises_with_the_message(tmp_path):

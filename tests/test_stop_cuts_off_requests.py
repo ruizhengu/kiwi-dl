@@ -22,13 +22,13 @@ import time
 import pytest
 import requests
 
-from kiwi_dl.core import download_transport
-from kiwi_dl.core.downloader import MegaDownloader
-from kiwi_dl.core.errors import TransferCancelled
-from kiwi_dl.core.inflight import InFlightRequests, SeverableResponses
-from kiwi_dl.core.state import load_state
-from kiwi_dl.proxy.quota_router import SmartProxyPolicy
-from kiwi_dl.proxy.smart_proxy import SmartProxyPool
+from megapull.core import download_transport
+from megapull.core.downloader import MegaDownloader
+from megapull.core.errors import TransferCancelled
+from megapull.core.inflight import InFlightRequests, SeverableResponses
+from megapull.core.state import load_state
+from megapull.proxy.quota_router import SmartProxyPolicy
+from megapull.proxy.smart_proxy import SmartProxyPool
 from tests.fake_mega import FakeCdn
 
 KiB = 1024
@@ -94,7 +94,7 @@ def test_a_stop_mid_body_returns_at_once_and_keeps_the_resume_state(tmp_path, mo
     cdn = FakeCdn(size=3 * MiB, block_delay=60)  # a proxy that has stopped sending
     cdn.slow_from = FIRST_CHUNK
     monkeypatch.setattr("requests.get", cdn.get)
-    caplog.set_level(logging.DEBUG, logger="kiwi_dl")
+    caplog.set_level(logging.DEBUG, logger="megapull")
 
     dl, pool, destination, thread, outcome = _start(cdn, tmp_path)
     # The first chunk lands; the next two are stuck in their bodies.
@@ -125,7 +125,7 @@ def test_a_stop_while_waiting_for_the_response_returns_at_once(tmp_path, monkeyp
 
     cdn.fail_with = no_answer_after_the_first_chunk
     monkeypatch.setattr("requests.get", cdn.get)
-    caplog.set_level(logging.DEBUG, logger="kiwi_dl")
+    caplog.set_level(logging.DEBUG, logger="megapull")
 
     dl, pool, destination, thread, outcome = _start(cdn, tmp_path)
     try:

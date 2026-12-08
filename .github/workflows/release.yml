@@ -26,13 +26,13 @@ jobs:
       # A formula pins one tarball per tag; a tag that disagrees with the
       # version it carries would bake the mismatch into Homebrew forever.
       # The version lives in TWO sources - pyproject (what the sdist metadata
-      # says) and `kiwi_dl.__version__` (what `kdl --version` and the
+      # says) and `megapull.__version__` (what `mpull --version` and the
       # User-Agent report). A tag is only valid when both carry it; only one
       # being bumped is exactly how a "0.2.0" release reports "0.1.0".
       - name: Check the tag matches the package version
         run: |
           version=$(python -c "import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
-          runtime=$(python -c "import sys; sys.path.insert(0, 'src'); import kiwi_dl; print(kiwi_dl.__version__)")
+          runtime=$(python -c "import sys; sys.path.insert(0, 'src'); import megapull; print(megapull.__version__)")
           if [ "v${version}" != "${GITHUB_REF_NAME}" ] || [ "${runtime}" != "${GITHUB_REF_NAME#v}" ]; then
             echo "tag ${GITHUB_REF_NAME} does not match pyproject v${version} / __version__ ${runtime}"
             exit 1
@@ -54,8 +54,8 @@ jobs:
         run: |
           python -m venv /tmp/sdist-venv
           /tmp/sdist-venv/bin/pip install dist/*.tar.gz
-          /tmp/sdist-venv/bin/kdl --version
-          /tmp/sdist-venv/bin/kiwi-dl --help > /dev/null
+          /tmp/sdist-venv/bin/mpull --version
+          /tmp/sdist-venv/bin/megapull --help > /dev/null
 
       # No --clobber: a re-run must fail loudly rather than silently replace
       # the bytes a Homebrew formula has already pinned by hash.
@@ -67,9 +67,9 @@ jobs:
           notes=$(cat <<EOF
           ### Install
 
-          - **Homebrew (macOS / Linux):** \`brew install ruizhengu/tap/kiwi-dl\` (or \`brew upgrade kiwi-dl\`)
-          - **macOS / Linux:** \`curl -fsSL https://raw.githubusercontent.com/ruizhengu/kiwi-dl/main/install.sh | bash -s -- ${tag}\`
-          - **Windows (PowerShell):** \`\$env:KIWI_DL_REF="${tag}"; irm https://raw.githubusercontent.com/ruizhengu/kiwi-dl/main/install.ps1 | iex\`
+          - **Homebrew (macOS / Linux):** \`brew install ruizhengu/tap/megapull\` (or \`brew upgrade megapull\`)
+          - **macOS / Linux:** \`curl -fsSL https://raw.githubusercontent.com/ruizhengu/megapull/main/install.sh | bash -s -- ${tag}\`
+          - **Windows (PowerShell):** \`\$env:MEGAPULL_REF="${tag}"; irm https://raw.githubusercontent.com/ruizhengu/megapull/main/install.ps1 | iex\`
 
           *The attached \`.tar.gz\` asset is the Python source distribution used by Homebrew and pip.*
           EOF

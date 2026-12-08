@@ -1,4 +1,4 @@
-"""`.mbstate` files are fully validated, quarantined, and cross-process safe.
+"""`.mpstate` files are fully validated, quarantined, and cross-process safe.
 
 Valid JSON is not valid resume state. Before this, five malformed shapes raised
 a RAW AttributeError straight out of `load_state`, and an invalid MAC survived
@@ -16,7 +16,7 @@ import multiprocessing as mp
 
 import pytest
 
-from kiwi_dl.core.state import (
+from megapull.core.state import (
     StateCorruptionError,
     TransferState,
     clear_state,
@@ -73,7 +73,7 @@ def test_bad_roots_return_none_without_raising(tmp_path, payload):
     original = path.read_bytes()
 
     assert load_state(destination) is None  # must not raise
-    backups = list(tmp_path.glob("out.bin.mbstate.corrupt.*"))
+    backups = list(tmp_path.glob("out.bin.mpstate.corrupt.*"))
     assert len(backups) == 1, "the corrupt state must be quarantined"
     assert backups[0].read_bytes() == original, "quarantined byte-for-byte"
 
@@ -115,8 +115,8 @@ def test_semantically_invalid_state_is_rejected_and_quarantined(tmp_path, doc):
     original = path.read_bytes()
 
     assert load_state(destination) is None
-    assert len(list(tmp_path.glob("out.bin.mbstate.corrupt.*"))) == 1
-    assert original in {b.read_bytes() for b in tmp_path.glob("out.bin.mbstate.corrupt.*")}
+    assert len(list(tmp_path.glob("out.bin.mpstate.corrupt.*"))) == 1
+    assert original in {b.read_bytes() for b in tmp_path.glob("out.bin.mpstate.corrupt.*")}
 
 
 @pytest.mark.parametrize("doc", list(BAD_DOCS.values()), ids=list(BAD_DOCS))
@@ -131,7 +131,7 @@ def test_valid_state_still_loads_and_macs_decode(tmp_path):
     assert state is not None
     assert state.completed_chunks == [0, 1]
     assert state.get_chunk_mac(0) == bytes.fromhex(MAC)
-    assert not list(tmp_path.glob("out.bin.mbstate.corrupt.*")), "valid state is not quarantined"
+    assert not list(tmp_path.glob("out.bin.mpstate.corrupt.*")), "valid state is not quarantined"
 
 
 def test_no_completed_chunks_is_valid(tmp_path):
@@ -150,7 +150,7 @@ def test_get_chunk_mac_never_raises_after_a_successful_load(tmp_path):
 def test_unsupported_version_is_ignored_not_quarantined(tmp_path):
     destination, _ = _write(tmp_path, _valid(format_version=99))
     assert load_state(destination) is None
-    assert not list(tmp_path.glob("out.bin.mbstate.corrupt.*")), "a future version is not corrupt"
+    assert not list(tmp_path.glob("out.bin.mpstate.corrupt.*")), "a future version is not corrupt"
 
 
 def test_round_trip_survives_save_and_load(tmp_path):
@@ -189,7 +189,7 @@ def test_clear_state_removes_the_state_and_keeps_only_the_lock_sidecar(tmp_path)
     save_state(state)
     clear_state(destination)
     leftovers = [p.name for p in tmp_path.iterdir() if p.name != "out.bin"]
-    assert leftovers == ["out.bin.mbstate.lock"], f"unexpected artifacts remain: {leftovers}"
+    assert leftovers == ["out.bin.mpstate.lock"], f"unexpected artifacts remain: {leftovers}"
 
 
 def test_no_temp_files_are_left_after_saving(tmp_path):
@@ -205,15 +205,15 @@ def test_no_temp_files_are_left_after_saving(tmp_path):
 
 # ---------------------------------------------------------------------------
 # Cross-process safety: a process-local threading.Lock cannot serialize two
-# independent CLI processes writing the same .mbstate.
+# independent CLI processes writing the same .mpstate.
 # ---------------------------------------------------------------------------
 
 
 def _hammer(args):
     """Worker PROCESS: repeatedly rewrite the same state file."""
     destination, chunk_base, rounds = args
-    from kiwi_dl.core.state import TransferState as WorkerState
-    from kiwi_dl.core.state import save_state as save
+    from megapull.core.state import TransferState as WorkerState
+    from megapull.core.state import save_state as save
 
     state = WorkerState(
         transfer_type="download",
@@ -243,5 +243,5 @@ def test_concurrent_processes_never_leave_unreadable_state(tmp_path):
     state = load_state(tmp_path / "out.bin")
     assert state is not None, "concurrent writers corrupted the state file"
     assert state.completed_chunks, "a committed chunk set must survive"
-    assert not list(tmp_path.glob("out.bin.mbstate.corrupt.*")), "no corruption was quarantined"
+    assert not list(tmp_path.glob("out.bin.mpstate.corrupt.*")), "no corruption was quarantined"
     assert not list(tmp_path.glob("*.tmp")), "no temp files may be left behind"

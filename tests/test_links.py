@@ -2,7 +2,7 @@
 
 import pytest
 
-from kiwi_dl.core.links import LinkType, parse_link
+from megapull.core.links import LinkType, parse_link
 
 
 @pytest.mark.parametrize(

@@ -1,21 +1,21 @@
 #!/usr/bin/env bash
-# Install kiwi-dl on macOS or Linux:
+# Install megapull on macOS or Linux:
 #
-#   curl -fsSL https://raw.githubusercontent.com/ruizhengu/kiwi-dl/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/ruizhengu/megapull/main/install.sh | bash
 #
 # A branch, tag or commit instead of main:  ... | bash -s -- <ref>
-# pipx even though uv is installed:         ... | KIWI_DL_INSTALLER=pipx bash
-# A local checkout (what CI does):          KIWI_DL_SOURCE=/path/to/kiwi-dl bash install.sh
+# pipx even though uv is installed:         ... | MEGAPULL_INSTALLER=pipx bash
+# A local checkout (what CI does):          MEGAPULL_SOURCE=/path/to/megapull bash install.sh
 #
-# kiwi-dl is installed as an isolated tool with uv, or pipx if uv is missing,
-# so it never touches your system Python. Update with `kiwi-dl update`, remove
-# with `kiwi-dl remove`.
+# megapull is installed as an isolated tool with uv, or pipx if uv is missing,
+# so it never touches your system Python. Update with `megapull update`, remove
+# with `megapull remove`.
 set -euo pipefail
 
-REPO="https://github.com/ruizhengu/kiwi-dl"
-REF="${1:-${KIWI_DL_REF:-main}}"
-SOURCE="${KIWI_DL_SOURCE:-git+${REPO}@${REF}}"
-INSTALLER="${KIWI_DL_INSTALLER:-}"
+REPO="https://github.com/ruizhengu/megapull"
+REF="${1:-${MEGAPULL_REF:-main}}"
+SOURCE="${MEGAPULL_SOURCE:-git+${REPO}@${REF}}"
+INSTALLER="${MEGAPULL_INSTALLER:-}"
 
 if [ -t 1 ]; then
   bold=$'\033[1m' cyan=$'\033[36m' green=$'\033[32m' red=$'\033[31m' grey=$'\033[90m' reset=$'\033[0m'
@@ -38,11 +38,11 @@ case "$(uname -s)" in
   *) fail "install.sh is for macOS and Linux. On Windows, use install.ps1 in PowerShell." ;;
 esac
 
-printf '%s%skiwi-dl%s installer\n' "$bold" "$cyan" "$reset"
+printf '%s%smegapull%s installer\n' "$bold" "$cyan" "$reset"
 note "⚙ ${os% } · $(uname -m)"
-if [ -z "${KIWI_DL_SOURCE:-}" ]; then
+if [ -z "${MEGAPULL_SOURCE:-}" ]; then
   if [ "$REF" = main ]; then
-    note "Installing the latest main; pass a release tag, such as v0.2.0, to pin one."
+    note "Installing the latest main; pass a release tag, such as v0.3.0, to pin one."
   else
     note "Installing ${REF}."
   fi
@@ -51,10 +51,10 @@ echo
 
 case "$INSTALLER" in
   "" | uv | pipx) ;;
-  *) fail "KIWI_DL_INSTALLER must be uv or pipx, not '${INSTALLER}'." ;;
+  *) fail "MEGAPULL_INSTALLER must be uv or pipx, not '${INSTALLER}'." ;;
 esac
 if [ -n "$INSTALLER" ] && ! command -v "$INSTALLER" >/dev/null 2>&1; then
-  fail "KIWI_DL_INSTALLER=${INSTALLER}, but ${INSTALLER} is not on your PATH."
+  fail "MEGAPULL_INSTALLER=${INSTALLER}, but ${INSTALLER} is not on your PATH."
 fi
 
 if [ "$INSTALLER" != pipx ] && command -v uv >/dev/null 2>&1; then
@@ -66,17 +66,17 @@ elif command -v pipx >/dev/null 2>&1; then
   pipx install --force "$SOURCE"
   hint="pipx ensurepath"
 else
-  fail "kiwi-dl installs with uv (or pipx), and neither is on your PATH." \
+  fail "megapull installs with uv (or pipx), and neither is on your PATH." \
     "Install uv, then run this again:" \
     "  brew install uv                                   # macOS" \
     "  curl -LsSf https://astral.sh/uv/install.sh | sh   # macOS or Linux"
 fi
 
 echo
-if command -v kiwi-dl >/dev/null 2>&1; then
-  ok "Installed $(kiwi-dl --version)"
+if command -v megapull >/dev/null 2>&1; then
+  ok "Installed $(megapull --version)"
 else
   ok "Installed"
   note "The install folder is not on your PATH yet: run \`${hint}\`, then open a new terminal."
 fi
-note "Run kiwi-dl for the menu, or kdl <link> to download straight away."
+note "Run megapull for the menu, or mpull <link> to download straight away."

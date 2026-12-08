@@ -12,7 +12,7 @@ import os
 
 import pytest
 
-from kiwi_dl.utils.logger import setup_logging
+from megapull.utils.logger import setup_logging
 
 
 @pytest.fixture

@@ -1,6 +1,6 @@
 """A state file from a newer format version must survive an older client.
 
-The save path already refuses to overwrite a newer-version `.mbstate`
+The save path already refuses to overwrite a newer-version `.mpstate`
 (`_disk_guard` reads the version before the schema). The LOAD path used to
 destroy the same file two different ways, defeating that protection:
 
@@ -22,9 +22,9 @@ from pathlib import Path
 
 import pytest
 
-from kiwi_dl.core.downloader import MegaDownloader
-from kiwi_dl.core.errors import TransferError
-from kiwi_dl.core.state import (
+from megapull.core.downloader import MegaDownloader
+from megapull.core.errors import TransferError
+from megapull.core.state import (
     STATE_FORMAT_VERSION,
     load_state,
     state_path_for,

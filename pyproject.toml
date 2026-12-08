@@ -3,7 +3,7 @@ requires = ["setuptools>=77.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "kiwi-dl"
+name = "megapull"
 version = "0.2.1"
 description = "Download public MEGA links from the terminal, with SmartProxy-style quota recovery. Not affiliated with Mega Limited."
 readme = "README.md"
@@ -53,25 +53,25 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/ruizhengu/kiwi-dl"
-Repository = "https://github.com/ruizhengu/kiwi-dl"
-"Bug Tracker" = "https://github.com/ruizhengu/kiwi-dl/issues"
-Changelog = "https://github.com/ruizhengu/kiwi-dl/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/ruizhengu/megapull"
+Repository = "https://github.com/ruizhengu/megapull"
+"Bug Tracker" = "https://github.com/ruizhengu/megapull/issues"
+Changelog = "https://github.com/ruizhengu/megapull/blob/main/CHANGELOG.md"
 "Built on" = "https://github.com/KiaroSama/MegaBasterd-CLI"
 
 [project.scripts]
-kdl = "kiwi_dl.cli:kdl_main"
-kiwi-dl = "kiwi_dl.cli:main"
+mpull = "megapull.cli:mpull_main"
+megapull = "megapull.cli:main"
 
 [tool.setuptools.package-dir]
 "" = "src"
 
 [tool.setuptools.packages.find]
 where = ["src"]
-include = ["kiwi_dl*"]
+include = ["megapull*"]
 
 [tool.setuptools.package-data]
-kiwi_dl = ["py.typed"]
+megapull = ["py.typed"]
 
 [tool.black]
 line-length = 100

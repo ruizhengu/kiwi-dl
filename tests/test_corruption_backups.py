@@ -19,8 +19,8 @@ import stat
 
 import pytest
 
-from kiwi_dl.config import ConfigStore
-from kiwi_dl.utils.corruption import content_digest, preserve_corrupt_file
+from megapull.config import ConfigStore
+from megapull.utils.corruption import content_digest, preserve_corrupt_file
 
 CORRUPT_A = b'{"episode": "A",,,'
 CORRUPT_B = b"[not even the same shape"
@@ -135,7 +135,7 @@ def _detect(args):
     directory, name = args
     from pathlib import Path
 
-    from kiwi_dl.config import ConfigStore as Store
+    from megapull.config import ConfigStore as Store
 
     store = Store(path=Path(directory) / name, lock_timeout=10.0)
     store.load()

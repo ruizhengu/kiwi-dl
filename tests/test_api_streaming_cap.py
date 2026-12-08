@@ -12,9 +12,9 @@ import json
 
 import pytest
 
-from kiwi_dl.core import api as api_module
-from kiwi_dl.core.api import MegaAPIClient
-from kiwi_dl.core.errors import MegaError
+from megapull.core import api as api_module
+from megapull.core.api import MegaAPIClient
+from megapull.core.errors import MegaError
 
 CAP = 4096
 CHUNK = 1024

@@ -21,7 +21,7 @@ jobs:
       # Keep this specifier identical to the `dev` extra in pyproject.toml,
       # or the lint job and a local dev install can resolve different black
       # majors and disagree on formatting.
-      - run: pip install ruff "black>=23.9.0,<26"
+      - run: pip install ruff "black>=23.9.0,<27"
       - name: Ruff lint
         run: ruff check src tests
       - name: Black format check
@@ -49,4 +49,4 @@ jobs:
           python -m mypy --version
           python -m pip show types-requests | head -2
       - name: Type check (required, whole production tree)
-        run: mypy src/kiwi_dl --ignore-missing-imports
+        run: mypy src/megapull --ignore-missing-imports

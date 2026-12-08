@@ -1,6 +1,6 @@
 """Tests for utility helpers."""
 
-from kiwi_dl.utils.helpers import (
+from megapull.utils.helpers import (
     format_bytes,
     format_eta,
     sanitize_filename,

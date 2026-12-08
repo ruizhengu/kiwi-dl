@@ -12,9 +12,9 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from kiwi_dl.cli import cli
-from kiwi_dl.core.downloader import DownloadResult, MegaDownloader
-from kiwi_dl.core.errors import TransferError
+from megapull.cli import cli
+from megapull.core.downloader import DownloadResult, MegaDownloader
+from megapull.core.errors import TransferError
 
 FILE_URL = "https://mega.nz/file/abc123#supersecretkey"
 
@@ -39,8 +39,8 @@ def _runner() -> CliRunner:
 
 @pytest.fixture()
 def cli_env(tmp_path, monkeypatch):
-    monkeypatch.setenv("KIWI_DL_HOME", str(tmp_path / "user"))
-    monkeypatch.setenv("KIWI_DL_LOG_DIR", str(tmp_path / "logs"))
+    monkeypatch.setenv("MEGAPULL_HOME", str(tmp_path / "user"))
+    monkeypatch.setenv("MEGAPULL_LOG_DIR", str(tmp_path / "logs"))
     return tmp_path
 
 

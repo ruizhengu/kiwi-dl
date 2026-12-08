@@ -2,7 +2,7 @@
 
 import os
 
-from kiwi_dl.core.crypto import (
+from megapull.core.crypto import (
     a32_to_bytes,
     aes_cbc_decrypt,
     b64_url_decode,

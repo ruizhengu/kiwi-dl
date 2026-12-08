@@ -3,7 +3,7 @@
 ## Reporting a vulnerability
 
 Please do not open a public issue for a security problem. Use GitHub's private
-vulnerability reporting on [ruizhengu/kiwi-dl](https://github.com/ruizhengu/kiwi-dl),
+vulnerability reporting on [ruizhengu/megapull](https://github.com/ruizhengu/megapull),
 or contact [@ruizhengu](https://github.com/ruizhengu).
 
 Include what the problem is and its impact, how to reproduce it, and a fix if

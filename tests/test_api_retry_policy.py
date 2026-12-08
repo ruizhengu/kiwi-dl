@@ -7,14 +7,14 @@ import json as _json
 import pytest
 import requests
 
-from kiwi_dl.core.api import MegaAPIClient
-from kiwi_dl.core.errors import RateLimitError
+from megapull.core.api import MegaAPIClient
+from megapull.core.errors import RateLimitError
 
 
 @pytest.fixture(autouse=True)
 def _no_backoff_sleeps(monkeypatch):
     """Exercise the retry policy, not wall-clock backoff."""
-    from kiwi_dl.core import api as api_module
+    from megapull.core import api as api_module
 
     monkeypatch.setattr(api_module, "_retry_delay", lambda attempt: 0.0)
 

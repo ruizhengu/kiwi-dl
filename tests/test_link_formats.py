@@ -2,7 +2,7 @@
 
 import pytest
 
-from kiwi_dl.core.links import LinkType, parse_link
+from megapull.core.links import LinkType, parse_link
 
 
 @pytest.mark.parametrize(
@@ -46,7 +46,7 @@ def test_parse_link_types(url, expected_type, expected_id, expected_key, expecte
     ids=["megacrypter", "enc", "fenc2", "elc"],
 )
 def test_third_party_link_wrappers_are_not_supported(url):
-    """kiwi-dl reads MEGA's own link formats only."""
+    """megapull reads MEGA's own link formats only."""
     with pytest.raises(ValueError, match="Not a recognizable MEGA link"):
         parse_link(url)
 

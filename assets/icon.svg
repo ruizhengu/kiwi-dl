@@ -1,31 +1,41 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-labelledby="title">
-  <title id="title">kiwi-dl</title>
-  <!-- skin, flesh, inner ring -->
-  <circle cx="64" cy="64" r="58" fill="#8C6A43"/>
-  <circle cx="64" cy="64" r="52" fill="#8DC63F"/>
-  <circle cx="64" cy="64" r="35" fill="#B9DE7A"/>
-  <!-- seeds: one ellipse, rotated every 20 degrees -->
-  <g fill="#2E2A24">
-    <ellipse cx="64" cy="34" rx="1.9" ry="4.4"/>
-    <ellipse cx="64" cy="34" rx="1.9" ry="4.4" transform="rotate(20 64 64)"/>
-    <ellipse cx="64" cy="34" rx="1.9" ry="4.4" transform="rotate(40 64 64)"/>
-    <ellipse cx="64" cy="34" rx="1.9" ry="4.4" transform="rotate(60 64 64)"/>
-    <ellipse cx="64" cy="34" rx="1.9" ry="4.4" transform="rotate(80 64 64)"/>
-    <ellipse cx="64" cy="34" rx="1.9" ry="4.4" transform="rotate(100 64 64)"/>
-    <ellipse cx="64" cy="34" rx="1.9" ry="4.4" transform="rotate(120 64 64)"/>
-    <ellipse cx="64" cy="34" rx="1.9" ry="4.4" transform="rotate(140 64 64)"/>
-    <ellipse cx="64" cy="34" rx="1.9" ry="4.4" transform="rotate(160 64 64)"/>
-    <ellipse cx="64" cy="34" rx="1.9" ry="4.4" transform="rotate(180 64 64)"/>
-    <ellipse cx="64" cy="34" rx="1.9" ry="4.4" transform="rotate(200 64 64)"/>
-    <ellipse cx="64" cy="34" rx="1.9" ry="4.4" transform="rotate(220 64 64)"/>
-    <ellipse cx="64" cy="34" rx="1.9" ry="4.4" transform="rotate(240 64 64)"/>
-    <ellipse cx="64" cy="34" rx="1.9" ry="4.4" transform="rotate(260 64 64)"/>
-    <ellipse cx="64" cy="34" rx="1.9" ry="4.4" transform="rotate(280 64 64)"/>
-    <ellipse cx="64" cy="34" rx="1.9" ry="4.4" transform="rotate(300 64 64)"/>
-    <ellipse cx="64" cy="34" rx="1.9" ry="4.4" transform="rotate(320 64 64)"/>
-    <ellipse cx="64" cy="34" rx="1.9" ry="4.4" transform="rotate(340 64 64)"/>
-  </g>
-  <!-- core, with a red M -->
-  <circle cx="64" cy="64" r="22" fill="#F6F2D4"/>
-  <polyline points="53,73 53,56 64,67 75,56 75,73" fill="none" stroke="#E5322D" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <title id="title">megapull</title>
+  <defs>
+    <linearGradient id="bgB" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#161D2B"/>
+      <stop offset="100%" stop-color="#0B0F17"/>
+    </linearGradient>
+    <radialGradient id="glowB" cx="50%" cy="48%" r="48%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#0B0F17" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="redB1" x1="28" y1="32" x2="46" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FB7185"/>
+      <stop offset="100%" stop-color="#E11D48"/>
+    </linearGradient>
+    <linearGradient id="redB2" x1="28" y1="32" x2="90" y2="74" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F43F5E"/>
+      <stop offset="100%" stop-color="#BE123C"/>
+    </linearGradient>
+    <linearGradient id="cyanB" x1="88" y1="32" x2="88" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#67E8F9"/>
+      <stop offset="55%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#bgB)" stroke="#232E40" stroke-width="2"/>
+  <circle cx="64" cy="64" r="54" fill="url(#glowB)"/>
+  <!-- Left vertical ribbon -->
+  <rect x="27" y="32" width="15" height="62" rx="7.5" fill="url(#redB1)"/>
+  <!-- Diagonal V ribbon (left-to-center-to-right) -->
+  <path d="M 34.5 39.5 L 61.5 67.5 L 88.5 39.5"
+        fill="none" stroke="url(#redB2)" stroke-width="15"
+        stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Crisp subtle dark crease along the overlap band -->
+  <rect x="78" y="36" width="5" height="36" fill="#0B0F17" opacity="0.45"/>
+  <!-- Cyan right leg + sleek downward chevron -->
+  <rect x="81" y="32" width="15" height="56" rx="7.5" fill="url(#cyanB)"/>
+  <path d="M 71 76 L 88.5 95 L 106 76"
+        fill="none" stroke="url(#cyanB)" stroke-width="12.5"
+        stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
