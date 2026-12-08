@@ -1,4 +1,4 @@
-﻿# Install megapull on Windows:
+# Install megapull on Windows:
 #
 #   irm https://raw.githubusercontent.com/ruizhengu/megapull/main/install.ps1 | iex
 #
@@ -31,7 +31,7 @@ function Fail([string]$Message) {
 }
 
 Write-Host "megapull installer"
-Note ("Windows {0} · {1}" -f [Environment]::OSVersion.Version.ToString(3), $env:PROCESSOR_ARCHITECTURE)
+Note ("Windows {0} - {1}" -f [Environment]::OSVersion.Version.ToString(3), $env:PROCESSOR_ARCHITECTURE)
 if (-not $env:MEGAPULL_SOURCE) {
     if ($Ref -eq "main") {
         Note "Installing the latest main; set MEGAPULL_REF=v0.3.0 to pin a release."
