@@ -176,10 +176,29 @@ class TestFinalRedrawAndWrapping:
         from rich.console import Console
 
         view, _ = probe_view
-        _update(view, _row(completed=500_000_000, total=1_000_000_000, status="active"))
+        view.title = "Folder " + "x" * 120
+        rows = [
+            ProgressFileState(
+                key=f"f{i}",
+                name=f"very_long_filename_number_{i}_" + "a" * 80 + ".mp4",
+                completed=500_000_000,
+                total=1_000_000_000,
+                status="active" if i == 0 else "queued",
+            )
+            for i in range(progress_module.MAX_VISIBLE_FILE_ROWS + 3)
+        ]
+        view.update(
+            rows,
+            overall_completed=500_000_000,
+            overall_total=len(rows) * 1_000_000_000,
+            completed_items=0,
+            total_items=len(rows),
+            force=True,
+        )
         narrow = Console(width=50, force_terminal=False)
         group = view._render()
         rendered_lines = narrow.render_lines(group, narrow.options, pad=False)
-        # Each logical line in the Group must occupy exactly one terminal row
+        # Each logical line in the Group (title, Overall, active/queued rows,
+        # and the "+N more files" overflow line) must occupy one terminal row
         # so Rich Live's CURSOR_UP height never drifts and duplicates Overall.
         assert len(rendered_lines) == len(group.renderables)
