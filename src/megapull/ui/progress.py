@@ -14,6 +14,7 @@ from __future__ import annotations
 import threading
 import time
 from dataclasses import dataclass
+from typing import Literal
 
 from rich.console import Group
 from rich.live import Live
@@ -163,16 +164,11 @@ class MultiFileProgressView:
             title_style = "megapull.error" if self.status == "Failed" else "megapull.title"
             title = _shorten_middle(self.title, width - 2)
             lines.append(
-                Text(
-                    f"{SYMBOL['group']} {title}",
-                    style=title_style,
-                    no_wrap=True,
-                    overflow="ellipsis",
-                )
+                _single_line(f"{SYMBOL['group']} {title}", style=title_style, overflow="ellipsis")
             )
         if lines:
             lines.append(Text(""))
-        lines.append(Text("Overall", style="bold", no_wrap=True, overflow="crop"))
+        lines.append(_single_line("Overall", style="bold"))
         lines.append(
             self._stats_text(
                 self.overall_completed,
@@ -189,7 +185,7 @@ class MultiFileProgressView:
             symbol, symbol_style = self._state_mark(state.status)
             name = _shorten_middle(state.name, max(10, width - 2))
             lines.append(
-                Text(no_wrap=True, overflow="ellipsis")
+                _single_line(overflow="ellipsis")
                 .append(f"{symbol} ", style=symbol_style)
                 .append(name)
             )
@@ -201,13 +197,12 @@ class MultiFileProgressView:
                 include_elapsed=False,
                 status=state.status,
             )
-            lines.append(Text("  ", no_wrap=True, overflow="crop").append_text(stats))
+            lines.append(_single_line("  ").append_text(stats))
         if hidden:
             lines.append(
-                Text(
+                _single_line(
                     f"  … and {hidden} more files",
                     style="megapull.muted",
-                    no_wrap=True,
                     overflow="ellipsis",
                 )
             )
@@ -267,7 +262,7 @@ class MultiFileProgressView:
             if done
             else "megapull.error" if failed else "megapull.muted" if stopped else "megapull.value"
         )
-        text = Text(no_wrap=True, overflow="crop")
+        text = _single_line()
         text.append_text(_rich_bar(percent, bar_width, status))
         text.append(f" {percent:5.1f}%", style="bold")
         text.append(SEPARATOR, style="megapull.muted")
@@ -311,6 +306,16 @@ class MultiFileProgressView:
         if status == "queued":
             return SYMBOL["queued"], "megapull.muted"
         return SYMBOL["active"], "megapull.accent"
+
+
+def _single_line(
+    text: str = "",
+    *,
+    style: str = "",
+    overflow: Literal["crop", "ellipsis"] = "crop",
+) -> Text:
+    """Create a non-wrapping Text row so Rich Live's line height never drifts."""
+    return Text(text, style=style, no_wrap=True, overflow=overflow)
 
 
 def _format_speed(speed: float | None) -> str:
